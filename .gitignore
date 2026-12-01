@@ -1,0 +1,94 @@
+###############################################################################
+# __START:
+# AGENT DIRECTORY: HIDE
+.mimocode/
+.opencode/
+
+# __ENDOF;
+###############################################################################
+
+###############################################################################
+# __START:
+# DIRECTORY: HIDE
+
+# Operating system junk files
+# Inlucde: Windows, Unix Distro, MacOS, Linux Distro
+
+# [WINDOWS]
+Thumbs.db
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+System Volume Information/
+
+# [UNIX DISTRO]
+*~
+.fuse_hidden*
+.nfs*
+
+# [MACOS]
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.DocumentRevisions-V100/
+.fseventsd/
+.Spotlight-V100/
+.TemporaryItems/
+.Trashes/
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder/
+Temporary Items/
+.apdisk
+Icon?
+
+# [LINUX DISTRO]
+.Trash-*
+.directory
+
+# Project
+.caches/
+.vscode/
+.cache/
+.ideal/
+
+# __ENDOF;
+###############################################################################
+
+###############################################################################
+# __START:
+# DIRECTORY: NORMAL
+
+# Project
+build/
+tmp/
+
+# __ENDOF;
+###############################################################################
+
+###############################################################################
+# __START:
+# FILE: HIDE
+
+# mimo
+.mimo*
+
+# __ENDOF;
+###############################################################################
+
+###############################################################################
+# __START:
+# FILE: NORMAL
+
+# author information file
+author.ini
+# mimo
+mimo*
+
+# __ENDOF;
+###############################################################################
