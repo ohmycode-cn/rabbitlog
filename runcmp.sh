@@ -9,14 +9,13 @@
 # Bash std: bash 5.0 plus
 # File Introduction:
 # - A script used for compiling and testing.
-# - It includes two modes: Mcmp, Mtest compilation mode, and testing mode.
-# - If you need to know the detailed usage method, execute
-#   bash runcmp.sh -- help
+# - Two modes are supported: Mcmp (compile mode) and Mtest (test mode).
+# - Supported flags: --Mcmp, --Mtest, --static, --ioflog, --dis-ansi.
 ###############################################################################
 
 ###############################################################################
 # __START:
-# Initialization resouce and shell environment guard
+# Initialization resource and shell environment guard
 
 if [[ "${0}" != "${BASH_SOURCE[0]}" ]]; then
 	echo -e "PANIC: Usage 'bash runcmp.sh [--param] <choose>'"
@@ -26,12 +25,12 @@ fi
 __SHARED__="$(pwd)/srs/shared.sh"
 readonly __SHARED__
 
-if [[ "${1}" == "--dis-nasi" ]]; then
+if [[ "${1}" == "--dis-ansi" ]]; then
 	# shellcheck disable=SC1090
 	source "${__SHARED__}" "ok"
-	echo -e "INFO : Colsed ANSI"
+	echo -e "INFO : ANSI disabled"
 	shift
-	echo -e "INFO : parameter one cleaded '${1}'"
+	echo -e "INFO : parameter one cleared"
 else
 	# shellcheck disable=SC1090
 	source "${__SHARED__}" "no"
@@ -42,19 +41,19 @@ fi
 
 ###############################################################################
 # __START:
-# Include immutable constant
+# Constant Definition Immutable Area
 
 __UNIT_TEST_MODE__="unit_test"
 __NORMAL_MODE__="normal"
-readonly __UNIT_TEST__
-readonly __NORMAL__
+readonly __UNIT_TEST_MODE__
+readonly __NORMAL_MODE__
 
 __FALSE__="0"
 __TRUE__="1"
 readonly __FALSE__
 readonly __TRUE__
 
-# Project inlcude and src root
+# Project include and src root
 
 __INC__="rbb/inc"
 __SRC__="rbb/src"
@@ -80,7 +79,7 @@ readonly __TEST_IFE__
 
 ###############################################################################
 # __START:
-# Include mutable constant
+# Constant Definition mutable Area
 
 __COMPILE_MODE__="${__UNIT_TEST_MODE__}"
 __STATIC__="${__FALSE__}"
@@ -91,8 +90,17 @@ __IOFLOG__="${__FALSE__}"
 
 ###############################################################################
 # __START:
-#
+# Definition Function Area
 
+# Description: Parse command-line flags and set the mutable compile
+#   configuration. Flags are consumed left to right.
+# Args:
+#   --Mcmp   - Select normal compile mode
+#   --Mtest  - Select unit-test compile mode (default)
+#   --static - Enable static linking
+#   --ioflog - Enable log tracking
+# Returns:
+#   0 on success, 1 on unknown parameter
 function _parser_() {
 	fmt_info "Parsing in progress"
 	while (($# > 0)); do
@@ -109,7 +117,8 @@ function _parser_() {
 			__STATIC__="${__TRUE__}"
 			;;
 		--ioflog)
-			shift __IOFLOG__="${__TRUE__}"
+			shift
+			__IOFLOG__="${__TRUE__}"
 			;;
 		*)
 			fmt_panic "Unknown parameter '${1}'"
@@ -124,10 +133,21 @@ function _parser_() {
 	return 0
 }
 
+# Description: Execute the compile stage of the build pipeline; currently
+#   a placeholder that emits a progress line only.
+# Args:
+#   None
+# Returns:
+#   0 always
 function _cmpbin_() {
 	fmt_info "Compiling"
 }
 
+# Description: Script entry point; parse flags and run the compile stage.
+# Args:
+#   $@ - Command-line flags forwarded to _parser_
+# Returns:
+#   0 always
 function _main_() {
 	fmt_info "Running main"
 	_parser_ "${@}"
