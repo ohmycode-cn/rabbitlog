@@ -1,7 +1,7 @@
 #!/bin/bash
 
 ###############################################################################
-# Bash Shell Code Style Guidelines For Project:doc/guidelines/bash.sh
+# Bash Shell Code Style Guidelines For Project:doc/guidelines/bash.md
 # Author  : ohmycode-cn
 # Email   : ohcode@163.com
 # Date    : 2026 - 12 - 01
@@ -54,6 +54,9 @@ readonly __COLON__
 ###############################################################################
 # __START:
 # Constant Definition mutable Area
+
+# __DIS_ANSI__ reads script argument $1; when it equals "${__OK__}" every
+# ANSI color code collapses to the empty string so output stays plain-text.
 __DIS_ANSI__="${1}"
 
 if [[ "${__DIS_ANSI__}" == "${__OK__}" ]]; then
@@ -85,10 +88,29 @@ fi
 # __START:
 # Definition Function Area
 
+# Description: Emit the current wall-clock timestamp in project log format.
+# Args:
+#   None
+# Returns:
+#   0 always
 function now_time() {
 	echo -e "${__YELLOW__}$(date +%F-%H-%M-%S-%3N)${__RESET__}"
 }
 
+# Description: Format and emit one log line with level prefix, timestamp,
+#   indentation, and optional ANSI coloring. Flags are consumed left to right.
+# Args:
+#   --no-time     - Suppress the timestamp prefix
+#   --space       - Emit an indented continuation line instead of a log line
+#   --info        - Level prefix "INFO " (cyan)
+#   --done        - Level prefix "DONE " (green)
+#   --warn        - Level prefix "WARN " (yellow header / purple body)
+#   --panic       - Level prefix "PANIC" (red)
+#   --error       - Level prefix "ERROR" (red header / purple body)
+#   --color       - Enable ANSI color codes for this line
+#   --msgio <str> - Message body to print; consumes the following argument
+# Returns:
+#   0 on success, 1 on unknown parameter
 function _fmtout_() {
 	local flag_on_space_="${__NO__}"
 	local flag_on_clr_="${__NO__}"
@@ -155,7 +177,7 @@ function _fmtout_() {
 				shift
 				;;
 			*)
-				echo -e "Inner Painc: Unknown parameter '${1}'"
+				echo -e "Inner Panic: Unknown parameter '${1}'"
 				return 1
 				;;
 		esac
@@ -178,6 +200,59 @@ function _fmtout_() {
 	return 0
 }
 
+# Description: Emit a colored indented continuation line via _fmtout_.
+# Args:
+#   $1 - Message body to print
+# Returns:
+#   0 on success, 1 on error propagated from _fmtout_
+function fmt_continue() {
+	_fmtout_ --color --msgio "${1}" --space
+}
+
+# Description: Emit a colored INFO-level log line via _fmtout_.
+# Args:
+#   $1 - Message body to print
+# Returns:
+#   0 on success, 1 on error propagated from _fmtout_
+function fmt_info() {
+	_fmtout_ --color --msgio "${1}" --info
+}
+
+# Description: Emit a colored DONE-level log line via _fmtout_.
+# Args:
+#   $1 - Message body to print
+# Returns:
+#   0 on success, 1 on error propagated from _fmtout_
+function fmt_done() {
+	_fmtout_ --color --msgio "${1}" --done
+}
+
+# Description: Emit a colored WARN-level log line via _fmtout_.
+# Args:
+#   $1 - Message body to print
+# Returns:
+#   0 on success, 1 on error propagated from _fmtout_
+function fmt_warn() {
+	_fmtout_ --color --msgio "${1}" --warn
+}
+
+# Description: Emit a colored ERROR-level log line via _fmtout_.
+# Args:
+#   $1 - Message body to print
+# Returns:
+#   0 on success, 1 on error propagated from _fmtout_
+function fmt_error() {
+	_fmtout_ --color --msgio "${1}" --error
+}
+
+# Description: Emit a colored PANIC-level log line via _fmtout_.
+# Args:
+#   $1 - Message body to print
+# Returns:
+#   0 on success, 1 on error propagated from _fmtout_
+function fmt_panic() {
+	_fmtout_ --color --msgio "${1}" --panic
+}
 
 # __ENDOF;
 ###############################################################################

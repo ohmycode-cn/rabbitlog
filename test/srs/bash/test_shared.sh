@@ -1,7 +1,7 @@
 #!/bin/bash
 
 ###############################################################################
-# Bash Shell Code Style Guidelines For Project:doc/guidelines/bash.sh
+# Bash Shell Code Style Guidelines For Project:doc/guidelines/bash.md
 # Author  : ohmycode-cn
 # Email   : ohcode@163.com
 # Date    : 2026 - 12 - 01
@@ -10,15 +10,32 @@
 # File Introduction:
 # - Unit test for srs/shared.sh
 # - Sources shared.sh in a child bash to maintain resource isolation.
+# - Scratch artifacts are written to project-local tmp/ for cross-platform
+#   portability instead of a platform-specific temporary directory.
 ###############################################################################
 
+# Resolve srs/shared.sh relative to this test file so the suite is
+# runnable from any working directory.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SHARED_SH="${SCRIPT_DIR}/../../../srs/shared.sh"
 
+# Project-local scratch directory for test artifacts; kept inside the
+# repository so the suite stays cross-platform (no dependency on /tmp).
+TMP_DIR="${SCRIPT_DIR}/../../../tmp"
+mkdir -p "${TMP_DIR}"
+
+# Global counters consumed by the final summary report.
 TESTS_PASSED=0
 TESTS_FAILED=0
 
-assert_eq() {
+# Description: Assert that an actual value equals the expected value.
+# Args:
+#   $1 - Test case description
+#   $2 - Expected value
+#   $3 - Actual value
+# Returns:
+#   0 always; records the outcome in TESTS_PASSED or TESTS_FAILED
+function assert_eq() {
 	local desc_="${1}"
 	local expected_="${2}"
 	local actual_="${3}"
@@ -34,7 +51,16 @@ assert_eq() {
 	fi
 }
 
-assert_match() {
+# Description: Assert that an actual value matches an extended regular
+#   expression and record the test outcome.
+# Args:
+#   $1 - Test case description
+#   $2 - Extended regular expression pattern (deliberately unquoted so the
+#        =~ operator applies regex semantics)
+#   $3 - Actual value
+# Returns:
+#   0 always; records the outcome in TESTS_PASSED or TESTS_FAILED
+function assert_match() {
 	local desc_="${1}"
 	local pattern_="${2}"
 	local actual_="${3}"
@@ -50,7 +76,15 @@ assert_match() {
 	fi
 }
 
-assert_rc() {
+# Description: Assert that a return code equals the expected value and
+#   record the test outcome.
+# Args:
+#   $1 - Test case description
+#   $2 - Expected return code
+#   $3 - Actual return code
+# Returns:
+#   0 always; records the outcome in TESTS_PASSED or TESTS_FAILED
+function assert_rc() {
 	local desc_="${1}"
 	local expected_rc_="${2}"
 	local actual_rc_="${3}"
@@ -88,16 +122,16 @@ bash -c '
 	echo "VAL:${__NO__}"
 	echo "VAL:${__OK__}"
 	echo "VAL:${__COLON__}"
-' > /tmp/immutable_out.txt
+' > "${TMP_DIR}/immutable_out.txt"
 
 while IFS= read -r line_; do
 	case "${line_}" in
 		RO:*) assert_eq "readonly ${line_#RO:}" "RO:${line_#RO:}" "${line_}" ;;
 		RW:*) assert_eq "readonly ${line_#RW:}" "RO:${line_#RW:}" "${line_}" ;;
 	esac
-done < /tmp/immutable_out.txt
+done < "${TMP_DIR}/immutable_out.txt"
 
-mapfile -t val_lines_ < <(grep '^VAL:' /tmp/immutable_out.txt)
+mapfile -t val_lines_ < <(grep '^VAL:' "${TMP_DIR}/immutable_out.txt")
 assert_eq "__NULL_STRING__ value" "VAL:" "${val_lines_[0]}"
 assert_eq "__NULL__ value" "VAL:NULL" "${val_lines_[1]}"
 assert_eq "__ANSI__ value" "VAL:\033" "${val_lines_[2]}"
@@ -124,9 +158,9 @@ bash -c '
 	echo "PURPLE:${__PURPLE__}"
 	echo "CYAN:${__CYAN__}"
 	echo "WHITE:${__WHITE__}"
-' > /tmp/dis_ansi_out.txt
+' > "${TMP_DIR}/dis_ansi_out.txt"
 
-mapfile -t dis_lines_ < /tmp/dis_ansi_out.txt
+mapfile -t dis_lines_ < "${TMP_DIR}/dis_ansi_out.txt"
 assert_eq "__RESET__ disabled" "RESET:" "${dis_lines_[0]}"
 assert_eq "__BLACK__ disabled" "BLACK:" "${dis_lines_[1]}"
 assert_eq "__RED__ disabled" "RED:" "${dis_lines_[2]}"
@@ -154,9 +188,9 @@ bash -c '
 	echo "PURPLE:${__PURPLE__}"
 	echo "CYAN:${__CYAN__}"
 	echo "WHITE:${__WHITE__}"
-' > /tmp/ansi_out.txt
+' > "${TMP_DIR}/ansi_out.txt"
 
-mapfile -t ansi_lines_ < /tmp/ansi_out.txt
+mapfile -t ansi_lines_ < "${TMP_DIR}/ansi_out.txt"
 assert_eq "__RESET__ enabled" "RESET:\033[0;0m" "${ansi_lines_[0]}"
 assert_eq "__BLACK__ enabled" "BLACK:\033[0;30m" "${ansi_lines_[1]}"
 assert_eq "__RED__ enabled" "RED:\033[0;31m" "${ansi_lines_[2]}"
@@ -176,9 +210,9 @@ echo "=== Test Group 4: now_time() ==="
 bash -c '
 	source "'"${SHARED_SH}"'" ok
 	now_time
-' > /tmp/nowtime_out.txt
+' > "${TMP_DIR}/nowtime_out.txt"
 
-nowtime_val_="$(cat /tmp/nowtime_out.txt)"
+nowtime_val_="$(cat "${TMP_DIR}/nowtime_out.txt")"
 assert_match "now_time format" '[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{3}' "${nowtime_val_}"
 
 ###############################################################################
