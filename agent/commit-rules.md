@@ -40,3 +40,25 @@ Run `git status` and `git diff` to verify staged content before committing. Ensu
 - After local commit, do **NOT** run `git push` proactively
 - Push **only** when the user gives an **explicit push instruction**
 - "Commit" and "push" are separate authorizations; saying "commit" does NOT imply permission to "push"
+
+## 5. No Privacy Data
+
+**STRICTLY PROHIBITED** from committing any content that exposes personal or private information. This is a hard constraint with zero tolerance.
+
+Prohibited data includes but is not limited to:
+
+- System IP addresses
+- Phone numbers
+- National ID / identity card information
+- Zip codes
+- Geographic coordinates (latitude / longitude)
+- MAC addresses
+- API keys / tokens / credentials
+- Any other personally identifiable information (PII)
+
+If privacy-sensitive content is detected in staged changes:
+
+- **STOP** the commit immediately
+- **Notify** the user of the specific privacy data found
+- **Recommend** removing or masking the sensitive content before proceeding
+- **NEVER** proceed with the commit until the privacy data is removed
