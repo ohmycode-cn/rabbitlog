@@ -89,6 +89,8 @@ tmp/
 author.ini
 # mimo
 mimo*
+# agent session state
+shared/agent/submit.ini
 
 # __ENDOF;
 ###############################################################################

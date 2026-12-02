@@ -18,8 +18,12 @@
 # __START:
 # Constant Definition Immutable Area
 
-__ONECE_TIME__="$(date +%F-%H-%M-%S-%3N)"
-readonly __ONECE_TIME__
+# public: constant
+
+ONECE_TIME="$(date +%F-%H-%M-%S-%3N)"
+readonly ONECE_TIME
+
+# private: constant
 
 __NULL_STRING__=""
 __NULL__="NULL"
@@ -85,7 +89,7 @@ function now_time() {
 	echo -e "${__YELLOW__}$(date +%F-%H-%M-%S-%3N)${__RESET__}"
 }
 
-function out_char() {
+function _fmtout_() {
 	local flag_on_space_="${__NO__}"
 	local flag_on_clr_="${__NO__}"
 

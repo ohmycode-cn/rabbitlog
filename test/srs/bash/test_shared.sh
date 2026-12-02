@@ -73,7 +73,7 @@ echo "=== Test Group 1: Immutable Constants ==="
 
 bash -c '
 	source "'"${SHARED_SH}"'"
-	for v in __ONECE_TIME__ __NULL_STRING__ __NULL__ __ANSI__ __FONT__ __CHAR__ __NO__ __OK__ __COLON__; do
+	for v in ONECE_TIME __NULL_STRING__ __NULL__ __ANSI__ __FONT__ __CHAR__ __NO__ __OK__ __COLON__; do
 		if declare -p "${v}" 2>/dev/null | grep -q -- "-r"; then
 			echo "RO:${v}"
 		else
@@ -182,79 +182,79 @@ nowtime_val_="$(cat /tmp/nowtime_out.txt)"
 assert_match "now_time format" '[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{2}-[0-9]{3}' "${nowtime_val_}"
 
 ###############################################################################
-# Test Group 5: out_char() — basic flags
+# Test Group 5: _fmtout_() — basic flags
 ###############################################################################
 echo ""
-echo "=== Test Group 5: out_char() basic flags ==="
+echo "=== Test Group 5: _fmtout_() basic flags ==="
 
-result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; out_char --info --msgio "hello"')"
-assert_match "out_char --info prefix" 'INFO ' "${result_}"
-assert_match "out_char --info message" 'hello' "${result_}"
+result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; _fmtout_ --info --msgio "hello"')"
+assert_match "_fmtout_ --info prefix" 'INFO ' "${result_}"
+assert_match "_fmtout_ --info message" 'hello' "${result_}"
 
-result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; out_char --done --msgio "finished"')"
-assert_match "out_char --done prefix" 'DONE ' "${result_}"
-assert_match "out_char --done message" 'finished' "${result_}"
+result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; _fmtout_ --done --msgio "finished"')"
+assert_match "_fmtout_ --done prefix" 'DONE ' "${result_}"
+assert_match "_fmtout_ --done message" 'finished' "${result_}"
 
-result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; out_char --warn --msgio "caution"')"
-assert_match "out_char --warn prefix" 'WARN ' "${result_}"
-assert_match "out_char --warn message" 'caution' "${result_}"
+result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; _fmtout_ --warn --msgio "caution"')"
+assert_match "_fmtout_ --warn prefix" 'WARN ' "${result_}"
+assert_match "_fmtout_ --warn message" 'caution' "${result_}"
 
-result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; out_char --panic --msgio "critical"')"
-assert_match "out_char --panic prefix" 'PANIC' "${result_}"
-assert_match "out_char --panic message" 'critical' "${result_}"
+result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; _fmtout_ --panic --msgio "critical"')"
+assert_match "_fmtout_ --panic prefix" 'PANIC' "${result_}"
+assert_match "_fmtout_ --panic message" 'critical' "${result_}"
 
-result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; out_char --error --msgio "bad thing"')"
-assert_match "out_char --error prefix" 'ERROR' "${result_}"
-assert_match "out_char --error message" 'bad thing' "${result_}"
-
-###############################################################################
-# Test Group 6: out_char() — --no-time
-###############################################################################
-echo ""
-echo "=== Test Group 6: out_char() --no-time ==="
-
-result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; out_char --no-time --info --msgio "no timestamp"')"
-assert_match "out_char --no-time no timestamp" '^INFO ' "${result_}"
-
-result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; out_char --info --msgio "with timestamp"')"
-assert_match "out_char default has timestamp" '^[0-9]{4}-[0-9]{2}-[0-9]{2}' "${result_}"
+result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; _fmtout_ --error --msgio "bad thing"')"
+assert_match "_fmtout_ --error prefix" 'ERROR' "${result_}"
+assert_match "_fmtout_ --error message" 'bad thing' "${result_}"
 
 ###############################################################################
-# Test Group 7: out_char() — --space
+# Test Group 6: _fmtout_() — --no-time
 ###############################################################################
 echo ""
-echo "=== Test Group 7: out_char() --space ==="
+echo "=== Test Group 6: _fmtout_() --no-time ==="
 
-result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; out_char --no-time --space --info --msgio "indented"')"
-assert_match "out_char --space indented output" '^       indented$' "${result_}"
+result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; _fmtout_ --no-time --info --msgio "no timestamp"')"
+assert_match "_fmtout_ --no-time no timestamp" '^INFO ' "${result_}"
+
+result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; _fmtout_ --info --msgio "with timestamp"')"
+assert_match "_fmtout_ default has timestamp" '^[0-9]{4}-[0-9]{2}-[0-9]{2}' "${result_}"
 
 ###############################################################################
-# Test Group 8: out_char() — --color
+# Test Group 7: _fmtout_() — --space
 ###############################################################################
 echo ""
-echo "=== Test Group 8: out_char() --color ==="
+echo "=== Test Group 7: _fmtout_() --space ==="
 
-result_="$(bash -c "source '${SHARED_SH}'; out_char --no-time --color --info --msgio 'colored'" 2>&1)"
-assert_match "out_char --color includes ANSI" '\[0;' "${result_}"
+result_="$(bash -c 'source "'"${SHARED_SH}"'" ok; _fmtout_ --no-time --space --info --msgio "indented"')"
+assert_match "_fmtout_ --space indented output" '^       indented$' "${result_}"
 
-result_="$(bash -c "source '${SHARED_SH}' ok; out_char --no-time --info --msgio 'plain'" 2>&1)"
+###############################################################################
+# Test Group 8: _fmtout_() — --color
+###############################################################################
+echo ""
+echo "=== Test Group 8: _fmtout_() --color ==="
+
+result_="$(bash -c "source '${SHARED_SH}'; _fmtout_ --no-time --color --info --msgio 'colored'" 2>&1)"
+assert_match "_fmtout_ --color includes ANSI" '\[0;' "${result_}"
+
+result_="$(bash -c "source '${SHARED_SH}' ok; _fmtout_ --no-time --info --msgio 'plain'" 2>&1)"
 if [[ "${result_}" == *$'\033'* ]]; then
-	assert_eq "out_char without --color has no ANSI" "no-ansi" "has-ansi"
+	assert_eq "_fmtout_ without --color has no ANSI" "no-ansi" "has-ansi"
 else
-	assert_eq "out_char without --color has no ANSI" "no-ansi" "no-ansi"
+	assert_eq "_fmtout_ without --color has no ANSI" "no-ansi" "no-ansi"
 fi
 
 ###############################################################################
-# Test Group 9: out_char() — error handling
+# Test Group 9: _fmtout_() — error handling
 ###############################################################################
 echo ""
-echo "=== Test Group 9: out_char() error handling ==="
+echo "=== Test Group 9: _fmtout_() error handling ==="
 
-bash -c 'source "'"${SHARED_SH}"'" ok; out_char --bogus --msgio "x"' > /dev/null 2>&1
-assert_rc "out_char unknown param returns 1" 1 $?
+bash -c 'source "'"${SHARED_SH}"'" ok; _fmtout_ --bogus --msgio "x"' > /dev/null 2>&1
+assert_rc "_fmtout_ unknown param returns 1" 1 $?
 
-bash -c 'source "'"${SHARED_SH}"'" ok; out_char --info --msgio "ok"' > /dev/null 2>&1
-assert_rc "out_char valid call returns 0" 0 $?
+bash -c 'source "'"${SHARED_SH}"'" ok; _fmtout_ --info --msgio "ok"' > /dev/null 2>&1
+assert_rc "_fmtout_ valid call returns 0" 0 $?
 
 ###############################################################################
 # Summary
