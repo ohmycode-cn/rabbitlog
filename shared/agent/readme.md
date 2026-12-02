@@ -16,20 +16,22 @@ Agents are **not allowed** to alter mandatory rules on their own.
 Session state is stored in `submit.ini` using the following format:
 
 ```ini
-[submit]: <number>
-ses_<session_id>:{
+[conversation profession]: <role>
+[id]: <session_id>
+[requirement]: <task requirement>
+<session_id>:{
 <content>};
 ```
 
 | Field | Description |
 |-------|-------------|
-| `[submit]: <number>` | Sequential submit identifier (e.g. `001`, `002`, ...) |
-| `ses_<session_id>` | Unique session identifier (e.g. `ses_ffe5dceccf628ffep1RJwrcrM6`) |
-| `{ ... };` | Block body delimited by `{` on the same line and `};` on its own line |
+| `[conversation profession]` | Agent role (e.g. `submit agent`) |
+| `[id]` | Session identifier (e.g. `ses_ffe5dca915dc1ffe9U60jq4g80`) |
+| `[requirement]` | Task requirement or instruction |
+| `{ ... };` | Block body — free-form content (summary, status, etc.) |
 
 ### Rules
 
-- Each submit operation increments the `[submit]` number.
 - Each session owns exactly one block.
 - Block content is free-form; structured data may be placed inside.
 - Agents must not modify blocks belonging to other sessions.
