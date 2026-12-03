@@ -19,8 +19,12 @@ The project is still in its early stages. Development is currently on hiatus and
 ./
  |__ .cfg                        # Project configuration (key index)
  |   |__ env.ini                 # Required dir/file index checked by --init envr
- |__ .tpt                        # C++ file template definitions
+ |__ .exa                        # C++ file template definitions
  |   |__ cxx.ini                 # Header/source templates and scaffold spec
+ |__ .lib                        # Script resource library
+ |   |__ help                    # Per-script help documents
+ |   |   |__ mkfile.sh.txt       # Help text for mkfile.sh
+ |   |__ readme.md               # Overview (placeholder)
  |__ agent                       # AI agent working standards
  |   |__ ANLUS.md                # Universal mandates (language standard)
  |   |__ APS.md                  # Agent permission standards
@@ -53,7 +57,8 @@ The project is still in its early stages. Development is currently on hiatus and
  |   |__ shared.sh               # Bash shared logging utilities
  |__ test                        # Test tree
  |   |__ rbb                     # Unit tests for the C++ core
- |   |   |__ api                 # Google Test API entry (preset)
+ |   |   |__ api                 # Google Test API entry
+ |   |   |   |__ googletest      # Vendored GoogleTest framework
  |   |   |__ ife                 # Only test interface, started from rbb/src/main.cpp
  |   |   |__ inc                 # Test headers
  |   |   |__ src                 # Test sources
