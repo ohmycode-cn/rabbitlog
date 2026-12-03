@@ -65,6 +65,7 @@ Icon?
 # DIRECTORY: NORMAL
 
 # Project
+CMakeFiles/
 build/
 
 # Track the tmp/ directory skeleton only; ignore all content inside.
@@ -95,6 +96,11 @@ author.ini
 mimo*
 # agent session state
 shared/agent/submit.ini
+
+cmake_install.cmake
+CMakeCache.txt
+
+local.mkstd.cmake
 
 # __ENDOF;
 ###############################################################################
