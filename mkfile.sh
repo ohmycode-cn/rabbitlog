@@ -8,9 +8,9 @@
 # LICENSE : GPL3.0
 # Bash std: bash 5.0 plus
 # File Introduction:
-# - A scaffolding script that creates C++ header/source file pairs.
-# - Creates empty .hpp/.cpp pairs under rbb/ or test/rbb/ from --path and
-#   --file; file content initialization is handled separately.
+# - A scaffolding script that creates C++ header/source files.
+# - Creates .hpp/.cpp files under rbb/ or test/rbb/ initialized from the
+#   .exa/cxx.ini templates (banner, include guard, paired include).
 # - Supported flags: --help, --path, --file, --root, --nosrc, --noinc, --dis-ansi.
 ###############################################################################
 
@@ -69,6 +69,15 @@ readonly __PROJECT__
 
 __HELP_FILE__="${__PROJECT__}/.lib/help/mkfile.sh.txt"
 readonly __HELP_FILE__
+
+__TPL_FILE__="${__PROJECT__}/.exa/cxx.ini"
+readonly __TPL_FILE__
+
+__AUTHOR_INI__="${__PROJECT__}/author.ini"
+readonly __AUTHOR_INI__
+
+__PROJECT_INI__="${__PROJECT__}/.project.ini"
+readonly __PROJECT_INI__
 
 # __ENDOF;
 ###############################################################################
@@ -221,9 +230,171 @@ function _parser_() {
 	return 0
 }
 
-# Description: Validate the scaffolding request and create the enabled empty
-#   files (header and/or source; --nosrc and --noinc each skip one side).
-#   Directories are never created and existing files are never overwritten.
+# Description: Read the first KEY=VALUE entry from an ini file. The value is
+#   normalized: an inline hash comment and surrounding blanks are removed,
+#   and one layer of surrounding double quotes is stripped.
+# Args:
+#   $1 - Ini file path
+#   $2 - Key name
+# Returns:
+#   0 on success with the value on stdout, 1 when the key is absent
+function _ini_value_() {
+	local ini_="${1}"
+	local key_="${2}"
+	local line_=""
+	local value_=""
+	local q_='"'
+
+	while IFS= read -r line_ || [[ -n "${line_}" ]]; do
+		case "${line_}" in
+		"${key_}="*)
+			value_="${line_#*=}"
+			value_="${value_%%#*}"
+			while [[ -n "${value_}" ]] && [[ "${value_}" == *[[:space:]] ]]; do
+				value_="${value_%?}"
+			done
+			while [[ -n "${value_}" ]] && [[ "${value_}" == [[:space:]]* ]]; do
+				value_="${value_#?}"
+			done
+			if [[ "${value_}" == "${q_}"* ]] && [[ "${value_}" == *"${q_}" ]] &&
+				((${#value_} >= 2)); then
+				value_="${value_:1:${#value_}-2}"
+			fi
+			echo -e "${value_}"
+			return 0
+			;;
+		esac
+	done <"${ini_}"
+	return 1
+}
+
+# Description: Print the body of one template section from .exa/cxx.ini.
+#   Section headers are matched exactly; ini comment lines (a hash followed
+#   by a space or end of line) are omitted, preprocessor lines are kept.
+# Args:
+#   $1 - Section name without brackets
+# Returns:
+#   0 always with the body on stdout
+function _tpl_section_() {
+	local section_="${1}"
+	local line_=""
+	local in_section_="${__NO__}"
+
+	while IFS= read -r line_ || [[ -n "${line_}" ]]; do
+		case "${line_}" in
+		"["*"]")
+			if [[ "${line_}" == "[${section_}]" ]]; then
+				in_section_="${__OK__}"
+			else
+				in_section_="${__NO__}"
+			fi
+			continue
+			;;
+		esac
+		if [[ "${__NO__}" == "${in_section_}" ]]; then
+			continue
+		fi
+		if [[ "${line_}" == "#" ]] || [[ "${line_}" == "# "* ]]; then
+			continue
+		fi
+		echo -e "${line_}"
+	done <"${__TPL_FILE__}"
+	return 0
+}
+
+# Description: Print the shared author banner from the [SHARED TEMPLATE]
+#   section, with the creation date and values loaded from author.ini and
+#   .project.ini.
+# Args:
+#   None
+# Returns:
+#   0 always with the banner on stdout
+function _tpl_banner_() {
+	local user_=""
+	local mail_=""
+	local license_=""
+	local date_=""
+	local line_=""
+	local out_=""
+
+	user_="$(_ini_value_ "${__AUTHOR_INI__}" "USER")"
+	mail_="$(_ini_value_ "${__AUTHOR_INI__}" "MAIL")"
+	license_="$(_ini_value_ "${__PROJECT_INI__}" "LICENSE")"
+	date_="$(date +"%Y - %m - %d")"
+
+	while IFS= read -r line_ || [[ -n "${line_}" ]]; do
+		case "${line_}" in
+		*"Date   :"*)
+			out_="${out_} * Date   : ${date_}"$'\n'
+			;;
+		*"Author :"*)
+			out_="${out_} * Author : ${user_}"$'\n'
+			;;
+		*"E-Mail :"*)
+			out_="${out_} * E-Mail : ${mail_}"$'\n'
+			;;
+		*"License:"*)
+			out_="${out_} * License: ${license_}"$'\n'
+			;;
+		*)
+			out_="${out_}${line_}"$'\n'
+			;;
+		esac
+	done <<<"$(_tpl_section_ "SHARED TEMPLATE")"
+	echo -ne "${out_}"
+}
+
+# Description: Render a template body and write it to a target file.
+#   The include([SHARED TEMPLATE]) directive is replaced by the author
+#   banner; the filename placeholder is replaced by the base file name and
+#   [DIRNAME] by the namespace segment (an empty segment collapses the
+#   dangling namespace separator).
+# Args:
+#   $1 - Target file path
+#   $2 - Template section name without brackets
+#   $3 - Namespace segment (dirname), may be empty
+# Returns:
+#   0 on success, 1 when the template section is empty
+function _init_file_() {
+	local target_="${1}"
+	local section_="${2}"
+	local dirname_="${3}"
+	local body_=""
+	local banner_=""
+	local line_=""
+	local out_=""
+
+	body_="$(_tpl_section_ "${section_}")"
+	if [[ -z "${body_}" ]]; then
+		fmt_panic "Empty template section: ${section_}"
+		return 1
+	fi
+	banner_="$(_tpl_banner_)"
+
+	while IFS= read -r line_ || [[ -n "${line_}" ]]; do
+		if [[ "${line_}" == "include([SHARED TEMPLATE])" ]]; then
+			out_="${out_}${banner_}"$'\n'
+			continue
+		fi
+		line_="${line_//filename/${__FILE_NAME__}}"
+		line_="${line_//FILENAME/${__FILE_NAME__^^}}"
+		if [[ -n "${dirname_}" ]]; then
+			line_="${line_//"[DIRNAME]"/${dirname_}}"
+		else
+			line_="${line_//"::[DIRNAME]"/}"
+			line_="${line_//"[DIRNAME]"/}"
+		fi
+		out_="${out_}${line_}"$'\n'
+	done <<<"${body_}"
+
+	echo -ne "${out_}" >"${target_}"
+	return 0
+}
+
+# Description: Validate the scaffolding request and create the enabled files
+#   (header and/or source; --nosrc and --noinc each skip one side) with
+#   content rendered from .exa/cxx.ini. Directories are never created and
+#   existing files are never overwritten.
 # Args:
 #   None
 # Returns:
@@ -241,6 +412,9 @@ function _mkfile_() {
 	local src_dir_=""
 	local hpp_file_=""
 	local cpp_file_=""
+	local hpp_section_=""
+	local cpp_section_=""
+	local dirname_=""
 
 	if [[ -z "${__FILE_NAME__}" ]] || [[ "${__FILE_NAME__}" == *[!A-Za-z0-9_]* ]]; then
 		fmt_panic "Invalid file name '${__FILE_NAME__}': expected [A-Za-z0-9_]+ without prefix or suffix"
@@ -248,6 +422,19 @@ function _mkfile_() {
 	fi
 	if [[ "${__FILE_NAME__}" == rbb_* ]]; then
 		fmt_panic "Invalid file name '${__FILE_NAME__}': must not carry the '${__PREFIX_NORMAL__}_' prefix"
+		return 1
+	fi
+
+	if [[ ! -f "${__TPL_FILE__}" ]]; then
+		fmt_panic "Missing template file: ${__TPL_FILE__}"
+		return 1
+	fi
+	if [[ ! -f "${__AUTHOR_INI__}" ]]; then
+		fmt_panic "Missing identity file: ${__AUTHOR_INI__}"
+		return 1
+	fi
+	if [[ ! -f "${__PROJECT_INI__}" ]]; then
+		fmt_panic "Missing metadata file: ${__PROJECT_INI__}"
 		return 1
 	fi
 
@@ -274,6 +461,20 @@ function _mkfile_() {
 		cpp_file_="${src_dir_}/${__PREFIX__}_${__FILE_NAME__}${__SUF_CPP__}"
 	fi
 
+	if [[ "${__PREFIX_TEST__}" == "${__PREFIX__}" ]]; then
+		hpp_section_="CPP HEADER FILE (TEST MODE)"
+		cpp_section_="CPP SOURCE FILE (TEST MODE)"
+	else
+		hpp_section_="CPP HEADER FILE"
+		cpp_section_="CPP SOURCE FILE"
+	fi
+
+	if [[ -n "${__SUBPATH__}" ]]; then
+		dirname_="${__SUBPATH__//"/"/::}"
+	else
+		dirname_="$(_ini_value_ "${__TPL_FILE__}" "dirname")"
+	fi
+
 	if [[ "${__NO__}" == "${__NOINC__}" ]]; then
 		if [[ ! -d "${inc_dir_}" ]]; then
 			fmt_panic "Missing target directory: ${inc_dir_}"
@@ -296,11 +497,15 @@ function _mkfile_() {
 	fi
 
 	if [[ "${__NO__}" == "${__NOINC__}" ]]; then
-		: >"${hpp_file_}"
+		if ! _init_file_ "${hpp_file_}" "${hpp_section_}" "${dirname_}"; then
+			return 1
+		fi
 		fmt_done "Created ${hpp_file_}"
 	fi
 	if [[ "${__NO__}" == "${__NOSRC__}" ]]; then
-		: >"${cpp_file_}"
+		if ! _init_file_ "${cpp_file_}" "${cpp_section_}" "${dirname_}"; then
+			return 1
+		fi
 		fmt_done "Created ${cpp_file_}"
 	fi
 	return 0
