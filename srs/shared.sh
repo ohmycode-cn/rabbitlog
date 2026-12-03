@@ -8,9 +8,9 @@
 # LICENSE : GPL3.0
 # Bash std: bash 5.0 plus
 # File Introduction:
-# - This file is a shared resource script, so please don’t source it directly 
-#   in the current environment. 
-# - Users need to create a child bash from a parent bash to achieve resource 
+# - This file is a shared resource script, so please don’t source it directly
+#   in the current environment.
+# - Users need to create a child bash from a parent bash to achieve resource
 #   isolation.
 ###############################################################################
 
@@ -126,60 +126,60 @@ function _fmtout_() {
 	local stime_=""
 	stime_="$(now_time) "
 
-	while (( $# > 0 )); do
+	while (($# > 0)); do
 		case "${1}" in
-			--no-time)
-				shift
-				stime_=""
-				;;
-			--space)
-				shift
-				flag_on_space_="${__OK__}"
-				space_="       "
-				;;
-			--info)
-				shift
-				prefix_="INFO "
-				clr_hc_="${__CYAN__}"
-				clr_bc_="${__CYAN__}"
-				;;
-			--done)
-				shift
-				prefix_="DONE "
-				clr_hc_="${__GREEN__}"
-				clr_bc_="${__GREEN__}"
-				;;
-			--warn)
-				shift
-				prefix_="WARN "
-				clr_hc_="${__YELLOW__}"
-				clr_bc_="${__PURPLE__}"
-				;;
-			--panic)
-				shift
-				prefix_="PANIC"
-				clr_hc_="${__RED__}"
-				clr_bc_="${__RED__}"
-				;;
-			--error)
-				shift
-				prefix_="ERROR"
-				clr_hc_="${__RED__}"
-				clr_bc_="${__PURPLE__}"
-				;;
-			--color)
-				shift
-				flag_on_clr_="${__OK__}"
-				;;
-			--msgio)
-				shift
-				msgstr_="${1}"
-				shift
-				;;
-			*)
-				echo -e "Inner Panic: Unknown parameter '${1}'"
-				return 1
-				;;
+		--no-time)
+			shift
+			stime_=""
+			;;
+		--space)
+			shift
+			flag_on_space_="${__OK__}"
+			space_="       "
+			;;
+		--info)
+			shift
+			prefix_="INFO : "
+			clr_hc_="${__CYAN__}"
+			clr_bc_="${__CYAN__}"
+			;;
+		--done)
+			shift
+			prefix_="DONE : "
+			clr_hc_="${__GREEN__}"
+			clr_bc_="${__GREEN__}"
+			;;
+		--warn)
+			shift
+			prefix_="WARN : "
+			clr_hc_="${__YELLOW__}"
+			clr_bc_="${__PURPLE__}"
+			;;
+		--panic)
+			shift
+			prefix_="PANIC: "
+			clr_hc_="${__RED__}"
+			clr_bc_="${__RED__}"
+			;;
+		--error)
+			shift
+			prefix_="ERROR: "
+			clr_hc_="${__RED__}"
+			clr_bc_="${__PURPLE__}"
+			;;
+		--color)
+			shift
+			flag_on_clr_="${__OK__}"
+			;;
+		--msgio)
+			shift
+			msgstr_="${1}"
+			shift
+			;;
+		*)
+			echo -e "Inner Panic: Unknown parameter '${1}'"
+			return 1
+			;;
 		esac
 	done
 
@@ -256,4 +256,3 @@ function fmt_panic() {
 
 # __ENDOF;
 ###############################################################################
-
