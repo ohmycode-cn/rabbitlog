@@ -1,0 +1,23 @@
+Usage: bash mkfile.sh [flag] (options)
+
+Flags            Options                  Details
+--dis-ansi       -                        Disable all ANSI colors and print plain text
+                                          - Must be the first parameter
+--file           <name>                   Required. Bare base name without prefix or 
+                                          - suffix (e.g. example)
+--help           -                        Show this help document
+--noinc          -                        Skip header file creation; only the .cpp
+                                          - is created
+--nosrc          -                        Skip source file creation; only the .hpp
+                                          - is created
+--path           [subpath]                Required. Create the pair in <root>/inc and
+                                          - <root>/src; [subpath] nests below
+--root           rbb|test                 Select the root (default: rbb); test
+                                          - enables the rbb_test_ prefix
+
+Example: bash mkfile.sh --path kernel --file api
+
+Output : rbb/inc/kernel/rbb_api.hpp
+         rbb/src/kernel/rbb_api.cpp
+Note   : rbb/inc/, rbb/src/ and [subpath] directories must exist manually;
+         the script never creates directories and never overwrites files

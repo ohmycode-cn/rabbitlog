@@ -67,6 +67,9 @@ readonly __SRC__
 __PROJECT__="$(pwd)"
 readonly __PROJECT__
 
+__HELP_FILE__="${__PROJECT__}/.lib/help/mkfile.sh.txt"
+readonly __HELP_FILE__
+
 # __ENDOF;
 ###############################################################################
 
@@ -91,35 +94,14 @@ __MKFILE_FLAG__="${__OK__}"
 # __START:
 # Definition Function Area
 
-# Description: Print the usage method and precautions for all parameters.
+# Description: Print the usage method and precautions from the help document
+#   (.lib/help/mkfile.sh.txt).
 # Args:
 #   None
 # Returns:
 #   0 always
 function _help_() {
-	echo -e "Usage: bash mkfile.sh [flag] (options)"
-	echo -e ""
-	echo -e "Flags            Options                  Details"
-	echo -e "--dis-ansi       -                        Disable all ANSI colors and print plain text"
-	echo -e "                                          - Must be the first parameter"
-	echo -e "--file           <name>                   Required. Bare base name without prefix or "
-	echo -e "                                          - suffix (e.g. example)"
-	echo -e "--help           -                        Show this help document"
-	echo -e "--noinc          -                        Skip header file creation; only the .cpp"
-	echo -e "                                          - is created"
-	echo -e "--nosrc          -                        Skip source file creation; only the .hpp"
-	echo -e "                                          - is created"
-	echo -e "--path           [subpath]                Required. Create the pair in <root>/inc and"
-	echo -e "                                          - <root>/src; [subpath] nests below"
-	echo -e "--root           rbb|test                 Select the root (default: rbb); test"
-	echo -e "                                          - enables the rbb_test_ prefix"
-	echo -e ""
-	echo -e "Example: bash mkfile.sh --path kernel --file api"
-	echo -e ""
-	echo -e "Output : rbb/inc/kernel/rbb_api.hpp"
-	echo -e "         rbb/src/kernel/rbb_api.cpp"
-	echo -e "Note   : rbb/inc/, rbb/src/ and [subpath] directories must exist manually;"
-	echo -e "         the script never creates directories and never overwrites files"
+	echo -e "$(cat "${__HELP_FILE__}")"
 	return 0
 }
 
