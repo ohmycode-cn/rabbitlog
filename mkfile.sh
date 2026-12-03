@@ -162,12 +162,12 @@ function _parser_() {
 			fi
 			shift
 			case "${1}" in
-			"${__ROOT_TEST__}")
+			"test")
 				shift
 				__ROOT__="${__ROOT_TEST__}"
 				__PREFIX__="${__PREFIX_TEST__}"
 				;;
-			"${__ROOT_DEFAULT__}")
+			"rbb")
 				shift
 				fmt_warn "Default directories are ${__ROOT_DEFAULT__}/${__INC__} and ${__ROOT_DEFAULT__}/${__SRC__}; repeated specification is unnecessary"
 				;;
@@ -177,6 +177,14 @@ function _parser_() {
 				return 1
 				;;
 			esac
+			;;
+		--nosrc)
+			shift
+			fmt_warn "You have disabled script creation of header files. If this is an expected behavior, please ignore it"
+			;;
+		--noinc)
+			shift
+			fmt_warn "You have disabled script creation of source code files. If this is an expected behavior, please ignore it"
 			;;
 		*)
 			fmt_panic "Unknown parameter '${1}'"
