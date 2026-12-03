@@ -10,7 +10,7 @@
 # File Introduction:
 # - A script used for compiling and testing.
 # - Two modes are supported: Mcmp (compile mode) and Mtest (test mode).
-# - Supported flags: --Mcmp, --Mtest, --static, --ioflog, --dis-ansi.
+# - Supported flags: --Mcmp, --Mtest, --static, --ioflog, --init, --rebuild, --std, --dis-ansi.
 ###############################################################################
 
 ###############################################################################
@@ -74,6 +74,18 @@ __TEST_IFE__="test/rbb/ife"
 readonly __TEST_API__
 readonly __TEST_IFE__
 
+__PROJECT__="$(pwd)"
+readonly __PROJECT__
+
+__CFG__="${__PROJECT__}/.cfg"
+readonly __CFG__
+
+__BIN__="${__PROJECT__}/bin/rabbitlog"
+readonly __BIN__
+
+__BUILD__="${__PROJECT__}/build"
+readonly __BUILD__
+
 # __ENDOF;
 ###############################################################################
 
@@ -84,6 +96,9 @@ readonly __TEST_IFE__
 __COMPILE_MODE__="${__UNIT_TEST_MODE__}"
 __STATIC__="${__FALSE__}"
 __IOFLOG__="${__FALSE__}"
+__REBUILD__="${__FALSE__}"
+__CLEAN__="${__FALSE__}"
+__COMPILE_FLAG__="${__TRUE__}"
 
 # __ENDOF;
 ###############################################################################
@@ -92,21 +107,74 @@ __IOFLOG__="${__FALSE__}"
 # __START:
 # Definition Function Area
 
+function _init_env_() {
+	fmt_info "Initialize development environment ......"
+	local ini="${__CFG__}/env.ini"
+	while IFS= read -r line || [ -n "$line" ]; do
+		[ -z "$line" ] && continue
+		case "$line" in \#*) continue ;; esac
+		case "${line}" in
+		\[*\])
+			section="${line#'['}"
+			section="${section%']'}"
+			continue
+			;;
+		esac
+		path="${__PROJECT__}/${line}"
+		if [ ! -e "$path" ]; then
+			fmt_panic "Missing target: [$section] $line"
+			__COMPILE_FLAG__="${__FALSE__}"
+			return 1
+		elif [ -f "$path" ]; then
+			fmt_info "[$section.....] $line"
+		elif [ -d "$path" ]; then
+			fmt_info "[$section] $line"
+		else
+			fmt_info "[$section] $line"
+		fi
+	done <"$ini"
+	return 0
+}
+
+function _init_() {
+	fmt_info "Running initialization"
+	while (($# > 0)); do
+		case "${1}" in
+		envr)
+			shift
+			_init_env_
+			return "${?}"
+			;;
+		*)
+			fmt_panic "Unknown optional parameter command '${1}'"
+			__COMPILE_FLAG__="${__FALSE__}"
+			return 1
+			;;
+		esac
+	done
+	return 1
+}
+
 # Description: Parse command-line flags and set the mutable compile
 #   configuration. Flags are consumed left to right.
 # Args:
-#   --Mcmp   - Select normal compile mode
-#   --Mtest  - Select unit-test compile mode (default)
-#   --static - Enable static linking
-#   --ioflog - Enable log tracking
+#   --Mcmp      - Select normal compile mode
+#   --Mtest     - Select unit-test compile mode (default)
+#   --static    - Enable static linking
+#   --ioflog    - Enable log tracking
+#   --init <cmd>  - Run an initialization command (envr)
+#   --rebuild   - Skip configure and run the build stage only
+#   --std <cmd> - Build maintenance: clean (--clean-first), rmall (wipe build/)
 # Returns:
 #   0 on success, 1 on unknown parameter
 function _parser_() {
 	fmt_info "Parsing in progress"
+	local cmp_mode_="unit test mode"
 	while (($# > 0)); do
 		case "${1}" in
 		--Mcmp)
 			shift
+			cmp_mode_="normal mode"
 			__COMPILE_MODE__="${__NORMAL_MODE__}"
 			;;
 		--Mtest)
@@ -120,27 +188,111 @@ function _parser_() {
 			shift
 			__IOFLOG__="${__TRUE__}"
 			;;
+		--init)
+			if (($# >= 2)) && [[ "${2}" != -* ]]; then
+				shift
+				while (($# > 0)); do
+					if ! _init_ "${1}"; then
+						return 1
+					fi
+					shift
+				done
+			else
+				fmt_error "'--init ? Provide at least one optional parameter after the parameter"
+				__COMPILE_FLAG__="${__FALSE__}"
+				return 1
+			fi
+			;;
+		--rebuild)
+			shift
+			__REBUILD__="${__TRUE__}"
+			;;
+		--std)
+			if (($# < 2)) || [[ "${2}" == -* ]]; then
+				fmt_error "'--std ?' Provide at least one optional parameter for"
+				__COMPILE_FLAG__="${__FALSE__}"
+				return 1
+			fi
+			shift
+			while (($# > 0)) && [[ "${1}" != -* ]]; do
+				case "${1}" in
+				clean)
+					shift
+					__CLEAN__="${__TRUE__}"
+					;;
+				rmall)
+					shift
+					rm -rf "${__BUILD__}"
+					__CLEAN__="${__FALSE__}"
+					;;
+				*)
+					fmt_panic "Unknown optional parameter command '${1}'"
+					__COMPILE_FLAG__="${__FALSE__}"
+					return 1
+					;;
+				esac
+			done
+			;;
 		*)
 			fmt_panic "Unknown parameter '${1}'"
+			__COMPILE_FLAG__="${__FALSE__}"
 			return 1
 			;;
 		esac
 	done
 	fmt_done "Parsing completed"
-	fmt_info "Compile mode: ${__COMPILE_MODE__}"
+	fmt_info "Status code 1 represents true, 0 represents false"
+	fmt_info "Compile mode: ${cmp_mode_}"
 	fmt_info "Static  link: ${__STATIC__}"
 	fmt_info "Log    track: ${__IOFLOG__}"
 	return 0
 }
 
-# Description: Execute the compile stage of the build pipeline; currently
-#   a placeholder that emits a progress line only.
+# Description: Configure and build the project into the build/ directory,
+#   then execute the produced binary. All artifacts stay under build/.
 # Args:
 #   None
 # Returns:
-#   0 always
+#   0 on success, 1 on gate, configure, or build failure
 function _cmpbin_() {
 	fmt_info "Compiling"
+
+	local macro_unit_test="-DUNIT_TEST_MODE=OFF"
+	local ret
+
+	if [[ "${__COMPILE_MODE__}" == "${__UNIT_TEST_MODE__}" ]]; then
+		macro_unit_test="-DUNIT_TEST_MODE=ON"
+	fi
+
+	if [[ "${__FALSE__}" == "${__COMPILE_FLAG__}" ]]; then
+		fmt_error "Not meeting the conditions for compilation"
+		return 1
+	fi
+
+	if [[ "${__FALSE__}" == "${__REBUILD__}" ]]; then
+		cmake -S "${__PROJECT__}" -B "${__BUILD__}" "${macro_unit_test}"
+		ret="${?}"
+		if [[ "${ret}" != "0" ]]; then
+			fmt_panic "Failed to configure build tree"
+			return 1
+		fi
+	fi
+
+	if [[ "${__TRUE__}" == "${__CLEAN__}" ]]; then
+		cmake --build "${__BUILD__}" --clean-first
+	else
+		cmake --build "${__BUILD__}"
+	fi
+	ret="${?}"
+
+	if [[ "${ret}" != "0" ]]; then
+		fmt_panic "Failed to build binary program"
+		return 1
+	fi
+
+	fmt_done "Successfully built binary program"
+	"${__BIN__}"
+	fmt_info "Execute exit code ${?}"
 }
 
 # Description: Script entry point; parse flags and run the compile stage.
@@ -151,6 +303,10 @@ function _cmpbin_() {
 function _main_() {
 	fmt_info "Running main"
 	_parser_ "${@}"
+	if [[ "${__FALSE__}" == "${__COMPILE_FLAG__}" ]]; then
+		fmt_panic "Not meeting the conditions for compilation, unable to compile"
+		return 1
+	fi
 	_cmpbin_
 }
 
