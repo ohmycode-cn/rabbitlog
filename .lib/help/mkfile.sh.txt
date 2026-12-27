@@ -3,7 +3,7 @@ Usage: bash mkfile.sh [flag] (options)
 Flags            Options                  Details
 --dis-ansi       -                        Disable all ANSI colors and print plain text
                                           - Must be the first parameter
---file           <name>                   Required. Bare base name without prefix or 
+--file           <name>                   Required. Bare base name without prefix or
                                           - suffix (e.g. example)
 --help           -                        Show this help document
 --noinc          -                        Skip header file creation; only the .cpp

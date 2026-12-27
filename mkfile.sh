@@ -439,6 +439,10 @@ function _mkfile_() {
 	fi
 
 	if [[ -n "${__SUBPATH__}" ]]; then
+		if [[ "${__SUBPATH__}" == "rbb" ]] || [[ "${__SUBPATH__}" == "inc" ]] || [[ "${__SUBPATH__}" == "src" ]]; then
+			fmt_panic "Invalid subpath name '${__SUBPATH__}': the project prohibits using the source code root path as a subpath name"
+			return 1
+		fi
 		if [[ "${__SUBPATH__}" == /* ]] || [[ "${__SUBPATH__}" == *..* ]] ||
 			[[ "${__SUBPATH__}" == *//* ]] || [[ "${__SUBPATH__}" == */ ]] ||
 			[[ "${__SUBPATH__}" == *[!A-Za-z0-9_/]* ]]; then
