@@ -1,0 +1,13 @@
+/**
+ * Date   : 2026 - 12 - 27
+ * Author : ohmycode-cn
+ * E-Mail : ohcode@163.com
+ * License: GPL3.0
+**/
+#pragma once
+#ifndef RBB_OUTPUT_FILE_HPP
+#define RBB_OUTPUT_FILE_HPP
+
+namespace rbb {}
+
+#endif  // RBB_OUTPUT_FILE_HPP
