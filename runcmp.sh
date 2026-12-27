@@ -123,7 +123,7 @@ function _help_() {
 }
 
 function _init_env_() {
-	fmt_info "Initialize development environment ......"
+	fmt_info "Initializing development environment ......"
 	local ini="${__CFG__}/env.ini"
 	while IFS= read -r line || [ -n "$line" ]; do
 		[ -z "$line" ] && continue
@@ -220,7 +220,7 @@ function _parser_() {
 					shift
 				done
 			else
-				fmt_error "'--init ? Provide at least one optional parameter after the parameter"
+				fmt_error "'--init ?' Provide at least one optional parameter after the parameter"
 				__COMPILE_FLAG__="${__FALSE__}"
 				return 1
 			fi
@@ -231,7 +231,7 @@ function _parser_() {
 			;;
 		--std)
 			if (($# < 2)) || [[ "${2}" == -* ]]; then
-				fmt_error "'--std ?' Provide at least one optional parameter for"
+				fmt_error "'--std ?' Provide at least one optional parameter after the parameter"
 				__COMPILE_FLAG__="${__FALSE__}"
 				return 1
 			fi
@@ -263,7 +263,7 @@ function _parser_() {
 		esac
 	done
 	fmt_done "Parsing completed"
-	fmt_info "Status code 1 represents true, 0 represents false"
+	fmt_info "Flag value 1 represents true, 0 represents false"
 	fmt_info "Compile mode: ${cmp_mode_}"
 	fmt_info "Static  link: ${__STATIC__}"
 	fmt_info "Log    track: ${__IOFLOG__}"
@@ -314,7 +314,7 @@ function _cmpbin_() {
 
 	fmt_done "Successfully built binary program"
 	"${__BIN__}"
-	fmt_info "Execute exit code ${?}"
+	fmt_info "Execution exit code ${?}"
 }
 
 # Description: Script entry point; parse flags and run the compile stage.
