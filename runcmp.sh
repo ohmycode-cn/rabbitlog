@@ -10,7 +10,7 @@
 # File Introduction:
 # - A script used for compiling and testing.
 # - Two modes are supported: Mcmp (compile mode) and Mtest (test mode).
-# - Supported flags: --Mcmp, --Mtest, --static, --ioflog, --init, --rebuild, --std, --dis-ansi.
+# - Supported flags: --Mcmp, --Mtest, --static, --ioflog, --init, --rebuild, --std, --help, --dis-ansi.
 ###############################################################################
 
 ###############################################################################
@@ -77,6 +77,9 @@ readonly __TEST_IFE__
 __PROJECT__="$(pwd)"
 readonly __PROJECT__
 
+__HELP_FILE__="${__PROJECT__}/.lib/help/runcmp.sh.txt"
+readonly __HELP_FILE__
+
 __CFG__="${__PROJECT__}/.cfg"
 readonly __CFG__
 
@@ -98,6 +101,7 @@ __STATIC__="${__FALSE__}"
 __IOFLOG__="${__FALSE__}"
 __REBUILD__="${__FALSE__}"
 __CLEAN__="${__FALSE__}"
+__HELP_ON__="${__FALSE__}"
 __COMPILE_FLAG__="${__TRUE__}"
 
 # __ENDOF;
@@ -106,6 +110,17 @@ __COMPILE_FLAG__="${__TRUE__}"
 ###############################################################################
 # __START:
 # Definition Function Area
+
+# Description: Print the usage method and precautions from the help document
+#   (.lib/help/runcmp.sh.txt).
+# Args:
+#   None
+# Returns:
+#   0 always
+function _help_() {
+	echo -e "$(cat "${__HELP_FILE__}")"
+	return 0
+}
 
 function _init_env_() {
 	fmt_info "Initialize development environment ......"
@@ -158,6 +173,7 @@ function _init_() {
 # Description: Parse command-line flags and set the mutable compile
 #   configuration. Flags are consumed left to right.
 # Args:
+#   --help      - Print usage and precautions, then finish successfully
 #   --Mcmp      - Select normal compile mode
 #   --Mtest     - Select unit-test compile mode (default)
 #   --static    - Enable static linking
@@ -172,6 +188,12 @@ function _parser_() {
 	local cmp_mode_="unit test mode"
 	while (($# > 0)); do
 		case "${1}" in
+		--help)
+			shift
+			_help_
+			__HELP_ON__="${__TRUE__}"
+			return 0
+			;;
 		--Mcmp)
 			shift
 			cmp_mode_="normal mode"
@@ -299,13 +321,16 @@ function _cmpbin_() {
 # Args:
 #   $@ - Command-line flags forwarded to _parser_
 # Returns:
-#   0 always
+#   0 on success or when help is shown, 1 when compilation is not possible
 function _main_() {
 	fmt_info "Running main"
 	_parser_ "${@}"
 	if [[ "${__FALSE__}" == "${__COMPILE_FLAG__}" ]]; then
-		fmt_panic "Not meeting the conditions for compilation, unable to compile"
+		fmt_panic "Not meeting the conditions for compilation, run 'bash runcmp.sh --help' for usage"
 		return 1
+	fi
+	if [[ "${__TRUE__}" == "${__HELP_ON__}" ]]; then
+		return 0
 	fi
 	_cmpbin_
 }

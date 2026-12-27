@@ -1,0 +1,25 @@
+Usage: bash runcmp.sh [flag] (options)
+
+Flags            Options                  Details
+--Mcmp           -                        Select normal compile mode (UNIT_TEST_MODE=OFF)
+--Mtest          -                        Select unit-test compile mode (UNIT_TEST_MODE=ON)
+                                          - This is the default
+--dis-ansi       -                        Disable all ANSI colors and print plain text
+                                          - Must be the first parameter
+--help           -                        Show this help document
+--init           envr                     Run an initialization command; envr validates
+                                          - every entry listed in .cfg/env.ini
+--ioflog         -                        Enable log tracking
+--rebuild        -                        Skip the cmake configure stage and run the
+                                          - build stage only
+--static         -                        Enable static linking
+--std            clean|rmall              Build maintenance. clean rebuilds with
+                                          - --clean-first; rmall removes build/ entirely
+
+Example: bash runcmp.sh --Mcmp --static
+
+Output : cmake -S . -B build -DUNIT_TEST_MODE=OFF
+         cmake --build build
+         bin/rabbitlog
+Note   : artifacts stay under build/ and the produced binary runs automatically;
+         its exit code is printed to the log only
