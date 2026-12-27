@@ -89,6 +89,7 @@ tmp/**
 ###############################################################################
 # __START:
 # FILE: NORMAL
+bin/rabbitlog
 
 # author information file
 author.ini
