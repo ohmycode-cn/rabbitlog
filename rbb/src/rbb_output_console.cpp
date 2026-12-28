@@ -4,6 +4,7 @@
  * E-Mail : ohcode@163.com
  * License: GPL3.0
 **/
+#include "rbb_logtype.hpp"
 #include "rbb_output_console.hpp"
 
 namespace rbb::output {}

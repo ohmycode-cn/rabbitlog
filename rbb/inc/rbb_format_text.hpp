@@ -8,6 +8,16 @@
 #ifndef RBB_FORMAT_TEXT_HPP
 #define RBB_FORMAT_TEXT_HPP
 
-namespace rbb::format {}
+#include "rbb_logtype.hpp"
+#include "rbb_format.hpp"
+
+namespace rbb::format {
+    class FormatText : public Format {
+        public:
+        auto format(const FormatParams &params) -> str override;
+        FormatText() = default;
+        ~FormatText() override = default;
+    };
+}
 
 #endif  // RBB_FORMAT_TEXT_HPP

@@ -8,6 +8,8 @@
 #ifndef RBB_OUTPUT_FILE_HPP
 #define RBB_OUTPUT_FILE_HPP
 
+#include "rbb_logtype.hpp"
+
 namespace rbb::output {}
 
 #endif  // RBB_OUTPUT_FILE_HPP

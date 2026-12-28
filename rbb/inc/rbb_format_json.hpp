@@ -8,6 +8,15 @@
 #ifndef RBB_FORMAT_JSON_HPP
 #define RBB_FORMAT_JSON_HPP
 
-namespace rbb::format {}
+#include "rbb_logtype.hpp"
+#include "rbb_format.hpp"
+
+namespace rbb::format {
+    class FormatJson : public Format {
+        public:
+        auto format(const FormatParams &params) -> str override;
+        ~FormatJson() override = default;
+    };
+}
 
 #endif  // RBB_FORMAT_JSON_HPP

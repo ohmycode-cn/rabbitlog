@@ -8,10 +8,10 @@
 #ifndef RBB_TIMESTD_HPP
 #define RBB_TIMESTD_HPP
 
-#include <string>
+#include "rbb_logtype.hpp"
 
 namespace rbb::timestd {
-    auto time_string() -> std::string;
+    auto time_string() -> str;
 }
 
 #endif  // RBB_TIMESTD_HPP

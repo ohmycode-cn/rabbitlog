@@ -8,23 +8,22 @@
 #ifndef RBB_FORMAT_HPP
 #define RBB_FORMAT_HPP
 
-#include <unordered_map>
-#include <string>
+#include "rbb_logtype.hpp"
 
 namespace rbb::format {
 
     struct FormatParams {
-        std::string time;
-        std::string level;
-        std::string message;
-        std::unordered_map<std::string, std::string> token;
-        std::string file;
-        int line;
+        stv time;
+        stv level;
+        stv message;
+        smp token;
+        stv file;
+        i32 line;
     };
 
     class Format {
         public:
-        virtual auto format(const FormatParams &params) -> std::string = 0;
+        virtual auto format(const FormatParams &params) -> str = 0;
         virtual ~Format() = default;
     };
 }

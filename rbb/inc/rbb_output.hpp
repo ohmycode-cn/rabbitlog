@@ -8,12 +8,12 @@
 #ifndef RBB_OUTPUT_HPP
 #define RBB_OUTPUT_HPP
 
-#include <string>
+#include "rbb_logtype.hpp"
 
 namespace rbb::output {
     class Output {
         public:
-        virtual auto output(const std::string &line) -> void = 0;
+        virtual auto output(const str &line) -> void = 0;
         virtual ~Output() = default;
     };
 }

@@ -4,6 +4,11 @@
  * E-Mail : ohcode@163.com
  * License: GPL3.0
 **/
+#include "rbb_logtype.hpp"
 #include "rbb_format_xml.hpp"
 
-namespace rbb::format {}
+namespace rbb::format {
+    auto FormatXML::format(const FormatParams &params) -> str {
+        return "Tmp String";
+    }
+}
