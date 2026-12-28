@@ -19,7 +19,7 @@ namespace rbb::colorstd {
         str FONT;
 
         if (t->highlight) {
-            ANSI = t->compatible ? "\033" : "\x1b";
+            ANSI = t->compatible ? "^[" : "\033";
             FONT = t->bold_font ? "[1;" : "[0;";
             CHAR = "m";
         }
