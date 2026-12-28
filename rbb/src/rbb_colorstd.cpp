@@ -71,7 +71,7 @@ namespace rbb::colorstd {
         return cyan + target + reset;
     }
 
-    auto Color::wStrnig(const str &target) -> str {
+    auto Color::wString(const str &target) -> str {
         return white + target + reset;
     }
 

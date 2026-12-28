@@ -44,7 +44,7 @@ namespace rbb::colorstd {
         auto bString(const str &target) -> str;
         auto pString(const str &target) -> str;
         auto cString(const str &target) -> str;
-        auto wStrnig(const str &target) -> str;
+        auto wString(const str &target) -> str;
     };
 }
 
