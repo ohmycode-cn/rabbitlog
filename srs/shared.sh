@@ -20,6 +20,7 @@
 
 # public: constant
 
+#shellcheck disable=SC2034
 ONECE_TIME="$(date +%F-%H-%M-%S-%3N)"
 readonly ONECE_TIME
 
