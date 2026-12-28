@@ -6,4 +6,4 @@
 **/
 #include "rbb_format_json.hpp"
 
-namespace rbb {}
+namespace rbb::format {}

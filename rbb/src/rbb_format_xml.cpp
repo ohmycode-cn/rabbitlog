@@ -6,4 +6,4 @@
 **/
 #include "rbb_format_xml.hpp"
 
-namespace rbb {}
+namespace rbb::format {}

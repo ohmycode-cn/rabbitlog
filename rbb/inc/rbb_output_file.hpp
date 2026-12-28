@@ -8,6 +8,6 @@
 #ifndef RBB_OUTPUT_FILE_HPP
 #define RBB_OUTPUT_FILE_HPP
 
-namespace rbb {}
+namespace rbb::output {}
 
 #endif  // RBB_OUTPUT_FILE_HPP

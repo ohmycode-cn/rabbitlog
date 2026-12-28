@@ -6,4 +6,4 @@
 **/
 #include "rbb_output_console.hpp"
 
-namespace rbb {}
+namespace rbb::output {}

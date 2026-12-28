@@ -8,6 +8,6 @@
 #ifndef RBB_FORMAT_TEXT_HPP
 #define RBB_FORMAT_TEXT_HPP
 
-namespace rbb {}
+namespace rbb::format {}
 
 #endif  // RBB_FORMAT_TEXT_HPP

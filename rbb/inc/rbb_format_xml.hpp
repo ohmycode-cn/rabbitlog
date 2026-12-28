@@ -8,6 +8,6 @@
 #ifndef RBB_FORMAT_XML_HPP
 #define RBB_FORMAT_XML_HPP
 
-namespace rbb {}
+namespace rbb::format {}
 
 #endif  // RBB_FORMAT_XML_HPP
