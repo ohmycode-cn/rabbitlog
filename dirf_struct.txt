@@ -45,6 +45,8 @@ project:
  |   |   |__ api                 # Google Test API entry
  |   |   |   |__ googletest      # Vendored GoogleTest framework
  |   |   |__ ife                 # Only test interface, started from rbb/src/main.cpp
+ |   |   |   |__ inc             # Test interface headers
+ |   |   |   |__ src             # Test interface sources
  |   |   |__ inc                 # Test headers
  |   |   |__ src                 # Test sources
  |   |__ srs                     # Tests for shared resource scripts

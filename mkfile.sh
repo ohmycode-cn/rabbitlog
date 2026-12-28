@@ -484,8 +484,8 @@ function _mkfile_() {
 	inc_dir_="${__PROJECT__}/${__ROOT__}/${__INC__}"
 	src_dir_="${__PROJECT__}/${__ROOT__}/${__SRC__}"
 	if [[ -n "${__SUBPATH__}" ]]; then
-		inc_dir_="${inc_dir_}/${__SUBPATH__}"
-		src_dir_="${src_dir_}/${__SUBPATH__}"
+		inc_dir_="${__PROJECT__}/${__ROOT__}/${__SUBPATH__}/${__INC__}"
+		src_dir_="${__PROJECT__}/${__ROOT__}/${__SUBPATH__}/${__SRC__}"
 	fi
 
 	if [[ "${__NO__}" == "${__NOINC__}" ]]; then

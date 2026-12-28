@@ -15,15 +15,19 @@ Flags            Options                  Details
                                           - is created
 --nosrc          -                        Skip source file creation; only the .hpp
                                           - is created
---path           [subpath]                Required. Create the pair in <root>/inc and
-                                          - <root>/src; [subpath] nests below
+--path           [subpath]                Required. [subpath] is a module directory
+                                          - holding its own inc/ and src/: the pair is
+                                          - created in <root>/[subpath]/inc and
+                                          - <root>/[subpath]/src. Without [subpath]
+                                          - the pair goes to <root>/inc and <root>/src
 --root           rbb|test                 Select the root (default: rbb); test
                                           - enables the rbb_test_ prefix
 
 Example: bash mkfile.sh --path kernel --file api --ns detail
 
-Output : rbb/inc/kernel/rbb_api.hpp
-         rbb/src/kernel/rbb_api.cpp
+Output : rbb/kernel/inc/rbb_api.hpp
+         rbb/kernel/src/rbb_api.cpp
          namespace rbb::kernel::detail
-Note   : rbb/inc/, rbb/src/ and [subpath] directories must exist manually;
-         the script never creates directories and never overwrites files
+Note   : the target inc/ and src/ directories must already exist, either under
+         <root> or under <root>/[subpath]; the script never creates directories
+         and never overwrites files
