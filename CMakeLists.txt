@@ -43,7 +43,7 @@ if(RBB_SOURCES)
 
 	if(UNIT_TEST_MODE)
 		target_include_directories(rabbitlog PRIVATE
-			"${CMAKE_CURRENT_SOURCE_DIR}/test/rbb/ife"
+			"${CMAKE_CURRENT_SOURCE_DIR}/test/rbb/ife/inc"
 			"${CMAKE_CURRENT_SOURCE_DIR}/test/rbb/inc"
 			"${CMAKE_CURRENT_SOURCE_DIR}/test/rbb/api")
 		target_compile_definitions(rabbitlog PRIVATE UNIT_TEST_MODE)
