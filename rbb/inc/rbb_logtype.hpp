@@ -15,7 +15,7 @@
 namespace rbb {
     using stv = std::string_view;
     using str = std::string;
-    using i64 = unsigned int;
+    using u32 = unsigned int;
     using i32 = int;
     using smp = std::unordered_map<str, str>;
 }
