@@ -6,6 +6,11 @@ Flags            Options                  Details
 --file           <name>                   Required. Bare base name without prefix or
                                           - suffix (e.g. example)
 --help           -                        Show this help document
+--namespace      <ns>                     Append a namespace segment ('name' or
+                                          - 'name::name1::name2') to the one derived
+                                          - from --path or the template dirname,
+                                          - joined with '::'
+--ns             -                        Shorthand alias for --namespace
 --noinc          -                        Skip header file creation; only the .cpp
                                           - is created
 --nosrc          -                        Skip source file creation; only the .hpp
@@ -15,9 +20,10 @@ Flags            Options                  Details
 --root           rbb|test                 Select the root (default: rbb); test
                                           - enables the rbb_test_ prefix
 
-Example: bash mkfile.sh --path kernel --file api
+Example: bash mkfile.sh --path kernel --file api --ns detail
 
 Output : rbb/inc/kernel/rbb_api.hpp
          rbb/src/kernel/rbb_api.cpp
+         namespace rbb::kernel::detail
 Note   : rbb/inc/, rbb/src/ and [subpath] directories must exist manually;
          the script never creates directories and never overwrites files

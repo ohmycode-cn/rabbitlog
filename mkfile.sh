@@ -11,7 +11,7 @@
 # - A scaffolding script that creates C++ header/source files.
 # - Creates .hpp/.cpp files under rbb/ or test/rbb/ initialized from the
 #   .exa/cxx.ini templates (banner, include guard, paired include).
-# - Supported flags: --help, --path, --file, --root, --nosrc, --noinc, --dis-ansi.
+# - Supported flags: --help, --path, --file, --root, --nosrc, --noinc, --namespace, --dis-ansi.
 ###############################################################################
 
 ###############################################################################
@@ -61,8 +61,10 @@ readonly __SUF_CPP__
 
 __INC__="inc"
 __SRC__="src"
+__API__="api"
 readonly __INC__
 readonly __SRC__
+readonly __API__
 
 __PROJECT__="$(pwd)"
 readonly __PROJECT__
@@ -95,6 +97,7 @@ __NOSRC__="${__NO__}"
 __NOINC__="${__NO__}"
 __HELP_ON__="${__NO__}"
 __MKFILE_FLAG__="${__OK__}"
+__NAMESPACE__="${__NULL_STRING__}"
 
 # __ENDOF;
 ###############################################################################
@@ -123,6 +126,9 @@ function _help_() {
 #   --root <root> - Select root token 'test' (test mode) or 'rbb' (default)
 #   --nosrc     - Skip source file creation (no .cpp)
 #   --noinc     - Skip header file creation (no .hpp)
+#   --namespace <ns>, --ns <ns>
+#               - Append a namespace segment ('name' or 'name::name1::name2') to
+#                 the namespace derived from --path or the template dirname
 # Returns:
 #   0 on success, 1 on unknown parameter or missing required parameter
 function _parser_() {
@@ -187,6 +193,18 @@ function _parser_() {
 			__NOINC__="${__OK__}"
 			fmt_warn "Header file creation is disabled; the .hpp file will be skipped"
 			;;
+		--namespace | --ns)
+			if (($# < 2)) || [[ "${2}" == -* ]]; then
+				fmt_error "'--namespace ?' Provide a namespace after the parameter"
+				fmt_error "Expected: name or name::name1::name2"
+				fmt_error "The flag can be abbreviated as '--ns'"
+				__MKFILE_FLAG__="${__NO__}"
+				return 1
+			fi
+			shift
+			__NAMESPACE__="${1}"
+			shift
+			;;
 		*)
 			fmt_panic "Unknown parameter '${1}'"
 			__MKFILE_FLAG__="${__NO__}"
@@ -227,6 +245,9 @@ function _parser_() {
 	fmt_info "File name : ${__FILE_NAME__}"
 	fmt_info "Create hpp: ${create_hpp_}"
 	fmt_info "Create cpp: ${create_cpp_}"
+	if [[ "${__NAMESPACE__}" != "${__NULL_STRING__}" ]]; then
+		fmt_info "Namespace : ${__NAMESPACE__}"
+	fi
 	return 0
 }
 
@@ -415,6 +436,7 @@ function _mkfile_() {
 	local hpp_section_=""
 	local cpp_section_=""
 	local dirname_=""
+	local ns_=""
 
 	if [[ -z "${__FILE_NAME__}" ]] || [[ "${__FILE_NAME__}" == *[!A-Za-z0-9_]* ]]; then
 		fmt_panic "Invalid file name '${__FILE_NAME__}': expected [A-Za-z0-9_]+ without prefix or suffix"
@@ -451,6 +473,14 @@ function _mkfile_() {
 		fi
 	fi
 
+	if [[ "${__NAMESPACE__}" != "${__NULL_STRING__}" ]]; then
+		ns_="${__NAMESPACE__}"
+		if [[ ! "${ns_}" =~ ^[A-Za-z_][A-Za-z0-9_]*(::[A-Za-z_][A-Za-z0-9_]*)*$ ]]; then
+			fmt_panic "Invalid namespace '${ns_}': expected 'name' or 'name::name1::name2'"
+			return 1
+		fi
+	fi
+
 	inc_dir_="${__PROJECT__}/${__ROOT__}/${__INC__}"
 	src_dir_="${__PROJECT__}/${__ROOT__}/${__SRC__}"
 	if [[ -n "${__SUBPATH__}" ]]; then
@@ -477,6 +507,13 @@ function _mkfile_() {
 		dirname_="${__SUBPATH__//"/"/::}"
 	else
 		dirname_="$(_ini_value_ "${__TPL_FILE__}" "dirname")"
+	fi
+	if [[ -n "${ns_}" ]]; then
+		if [[ -n "${dirname_}" ]]; then
+			dirname_="${dirname_}::${ns_}"
+		else
+			dirname_="${ns_}"
+		fi
 	fi
 
 	if [[ "${__NO__}" == "${__NOINC__}" ]]; then
