@@ -36,9 +36,9 @@ repository, and MUST NOT add the translation to this one.
 
 Documents under `agent/` are privileged. They may be modified only by the
 project's original author, or by a party presenting an authorization file
-issued by that author. The authorization file carries the permission scope and
-its content is obtained only after the author's key signature has verified it.
-Modification without that file and signature is prohibited regardless of the
+issued by that author. Identity proof, signature verification, and enforcement
+of the grant's scope, expiry and usage limit are specified in `agent/APS.md`.
+Modification without that authorization is prohibited regardless of the
 requester's role.
 
 ### Project-Wide Default
@@ -57,4 +57,4 @@ Any member discovered violating this language standard will be:
 
 ---
 
-*This document is a core project standard under `project:agent/*`. Modification requires an authorization file issued by the project's original author and verified by the author's key signature.*
+*This document is a core project standard under `agent/*`. Modification requires an authorization file issued by the project's original author and verified per `agent/APS.md`.*
