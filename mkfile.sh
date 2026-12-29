@@ -10,7 +10,7 @@
 # File Introduction:
 # - A scaffolding script that creates C++ header/source files.
 # - Creates .hpp/.cpp files under rbb/ or test/rbb/ initialized from the
-#   .exa/cxx.ini templates (banner, include guard, paired include).
+#   .cfg/cxx.ini templates (banner, include guard, paired include).
 # - Supported flags: --help, --path, --file, --root, --nosrc, --noinc, --namespace, --dis-ansi.
 ###############################################################################
 
@@ -72,7 +72,7 @@ readonly __PROJECT__
 __HELP_FILE__="${__PROJECT__}/.lib/help/mkfile.sh.txt"
 readonly __HELP_FILE__
 
-__TPL_FILE__="${__PROJECT__}/.exa/cxx.ini"
+__TPL_FILE__="${__PROJECT__}/.cfg/cxx.ini"
 readonly __TPL_FILE__
 
 __AUTHOR_INI__="${__PROJECT__}/author.ini"
@@ -289,7 +289,7 @@ function _ini_value_() {
 	return 1
 }
 
-# Description: Print the body of one template section from .exa/cxx.ini.
+# Description: Print the body of one template section from .cfg/cxx.ini.
 #   Section headers are matched exactly; ini comment lines (a hash followed
 #   by a space or end of line) are omitted, preprocessor lines are kept.
 # Args:
@@ -414,7 +414,7 @@ function _init_file_() {
 
 # Description: Validate the scaffolding request and create the enabled files
 #   (header and/or source; --nosrc and --noinc each skip one side) with
-#   content rendered from .exa/cxx.ini. Directories are never created and
+#   content rendered from .cfg/cxx.ini. Directories are never created and
 #   existing files are never overwritten.
 # Args:
 #   None
