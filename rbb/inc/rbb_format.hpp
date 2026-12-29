@@ -3,16 +3,18 @@
  * Author : ohmycode-cn
  * E-Mail : ohcode@163.com
  * License: GPL3.0
-**/
+ **/
 #pragma once
 #ifndef RBB_FORMAT_HPP
 #define RBB_FORMAT_HPP
 
 #include "rbb_logtype.hpp"
 
-namespace rbb::format {
+namespace rbb::format
+{
 
-    struct FormatParams {
+    struct FormatParams
+    {
         stv time;
         stv level;
         stv message;
@@ -21,11 +23,12 @@ namespace rbb::format {
         i32 line;
     };
 
-    class Format {
-        public:
+    class Format
+    {
+      public:
         virtual auto format(const FormatParams &params) -> str = 0;
         virtual ~Format() = default;
     };
-}
+} // namespace rbb::format
 
-#endif  // RBB_FORMAT_HPP
+#endif // RBB_FORMAT_HPP

@@ -3,13 +3,15 @@
  * Author : ohmycode-cn
  * E-Mail : ohcode@163.com
  * License: GPL3.0
-**/
+ **/
 #pragma once
 #ifndef RBB_OUTPUT_FILE_HPP
 #define RBB_OUTPUT_FILE_HPP
 
 #include "rbb_logtype.hpp"
 
-namespace rbb::output {}
+namespace rbb::output
+{
+}
 
-#endif  // RBB_OUTPUT_FILE_HPP
+#endif // RBB_OUTPUT_FILE_HPP
