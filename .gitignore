@@ -57,6 +57,10 @@ Icon?
 .cache/
 .ideal/
 
+# Python bytecode caches
+__pycache__/
+*.py[cod]
+
 # __ENDOF;
 ###############################################################################
 
@@ -97,6 +101,8 @@ author.ini
 mimo*
 # agent session state
 shared/agent/submit.ini
+shared/agent/*.md
+!shared/agent/readme.md
 
 cmake_install.cmake
 CMakeCache.txt
