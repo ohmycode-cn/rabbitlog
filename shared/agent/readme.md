@@ -64,12 +64,12 @@ Follow the rules in `agent/commit-rules.md`:
 
 Follow the language-specific guidelines in `doc/guidelines/`:
 
-| Language | Guideline |
-|----------|-----------|
-| Bash | `doc/guidelines/bash.md` |
-| C++ | `doc/guidelines/c++.md` |
-| Go | `doc/guidelines/go.md` |
-| Python | `doc/guidelines/py3.md` |
+| Language | Guideline | Translation |
+|----------|-----------|-------------|
+| Bash | `doc/guidelines/bash.md` | `doc/guidelines/zh_cn/bash.md` |
+| C++ | `doc/guidelines/c++.md` | `doc/guidelines/zh_cn/c++.md` |
+| Go | `doc/guidelines/go.md` | `doc/guidelines/zh_cn/go.md` |
+| Python | `doc/guidelines/py3.md` | `doc/guidelines/zh_cn/py3.md` |
 
 ### 3.4 Testing
 
@@ -84,3 +84,4 @@ Place tests in the corresponding `test/` subdirectory. Run all tests before comm
 | `shared/agent/readme.md` | This document — workflow format |
 | `shared/agent/submit.ini` | Session block state |
 | `doc/guidelines/` | Per-language code style guidelines |
+| `doc/guidelines/zh_cn/` | Chinese translations of the guidelines |

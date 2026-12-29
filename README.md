@@ -13,6 +13,21 @@
 
 The project is still in its early stages. Development is currently on hiatus and is planned to resume in 2027.
 
+## 📐 Code Style Guidelines
+
+All contributions must follow the per-language guides in [`doc/guidelines/`](doc/guidelines/):
+
+| Language | Guide | 中文版 |
+|----------|-------|--------|
+| C++ | [c++.md](doc/guidelines/c++.md) | [c++.md](doc/guidelines/zh_cn/c++.md) |
+| Python 3 | [py3.md](doc/guidelines/py3.md) | [py3.md](doc/guidelines/zh_cn/py3.md) |
+| Bash | [bash.md](doc/guidelines/bash.md) | [bash.md](doc/guidelines/zh_cn/bash.md) |
+| Go | [go.md](doc/guidelines/go.md) | [go.md](doc/guidelines/zh_cn/go.md) |
+
+- Code and comments are written in professional computer-science English.
+- Read the guide for the language you are editing and run the formatting, linting, and tests it requires before submitting.
+- Chinese translations are provided for reference; if a translation and the English source conflict, the English guide is authoritative.
+
 ## 🗂️ Project Layout
 
 ```
@@ -24,6 +39,10 @@ The project is still in its early stages. Development is currently on hiatus and
  |__ .lib                        # Script resource library
  |   |__ help                    # Per-script help documents
  |   |   |__ mkfile.sh.txt       # Help text for mkfile.sh
+ |   |   |__ runcmp.sh.txt       # Help text for runcmp.sh
+ |   |__ template                # Scaffold templates for new project files
+ |   |   |__ author.ini          # author.ini template
+ |   |   |__ local.mkstd.cmake   # local.mkstd.cmake template
  |   |__ readme.md               # Overview (placeholder)
  |__ agent                       # AI agent working standards
  |   |__ ANLUS.md                # Universal mandates (language standard)
@@ -38,9 +57,14 @@ The project is still in its early stages. Development is currently on hiatus and
  |   |   |__ test                # Test API docs (reserved)
  |   |__ guidelines              # Per-language code style guidelines
  |   |   |__ bash.md             # Bash 5.0+ style guide
- |   |   |__ c++.md              # C++ style guide (placeholder)
- |   |   |__ go.md               # Go style guide (placeholder)
- |   |   |__ py3.md              # Python style guide (placeholder)
+ |   |   |__ c++.md              # C++26 style guide
+ |   |   |__ go.md               # Go 1.21+ style guide
+ |   |   |__ py3.md              # Python 3.12+ style guide
+ |   |   |__ zh_cn               # Chinese translations of the guidelines
+ |   |   |   |__ bash.md         # Chinese translation of bash.md
+ |   |   |   |__ c++.md          # Chinese translation of c++.md
+ |   |   |   |__ go.md           # Chinese translation of go.md
+ |   |   |   |__ py3.md          # Chinese translation of py3.md
  |__ log                         # Runtime log output (reserved)
  |__ rbb                         # C++ core library
  |   |__ inc                     # Public headers
@@ -50,10 +74,11 @@ The project is still in its early stages. Development is currently on hiatus and
  |   |   |__ readme.md           # Workflow rules and session block format
  |   |   |__ submit.ini          # Session block state (local, gitignored)
  |__ srs                         # Shared resource scripts (multi-language)
+ |   |__ __init__.py             # Python package marker
  |   |__ readme.md               # Overview (placeholder)
  |   |__ shared.go               # Go shared utilities (placeholder)
  |   |__ shared.ps1              # PowerShell shared utilities (placeholder)
- |   |__ shared.py               # Python shared utilities (placeholder)
+ |   |__ shared.py               # Python shared logging utilities
  |   |__ shared.sh               # Bash shared logging utilities
  |__ test                        # Test tree
  |   |__ rbb                     # Unit tests for the C++ core
@@ -68,8 +93,9 @@ The project is still in its early stages. Development is currently on hiatus and
  |   |   |__ bash                # Bash tests
  |   |   |__ golang              # Go tests (reserved)
  |   |   |__ powershell          # PowerShell tests (reserved)
- |   |   |__ python              # Python tests (reserved)
+ |   |   |__ python              # Python tests
  |__ tmp                         # Test scratch output (content ignored)
+ |__ .clang-format               # C++ code style format configuration
  |__ .gitignore                  # Git ignore rules
  |__ .project.ini                # Project metadata (license key for templates)
  |__ CMakeLists.txt              # Build definition (C++26, rbb glob, UNIT_TEST_MODE)
