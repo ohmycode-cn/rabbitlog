@@ -85,6 +85,8 @@ function fn_name() {
 }
 ```
 
+- Comments and identifiers are written in professional computer-science English.
+
 ## 5. File Header
 
 Every script begins with a header block:

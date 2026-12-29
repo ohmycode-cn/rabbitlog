@@ -94,6 +94,8 @@ def format(params: FormatParams) -> str:
     ...
 ```
 
+- Comments, docstrings and identifiers are written in professional computer-science English.
+
 ## 5. File Header
 
 Every module begins with a shebang and a module docstring carrying the standard

@@ -93,6 +93,8 @@ def format(params: FormatParams) -> str:
     ...
 ```
 
+- 注释、文档字符串和标识符使用专业的计算机科学英语编写。
+
 ## 5. 文件头
 
 每个模块以 shebang 和包含标准 banner 字段的模块 docstring 开始：
