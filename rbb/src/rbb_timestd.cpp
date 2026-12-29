@@ -11,7 +11,7 @@
 
 namespace rbb::timestd
 {
-    auto time_string() -> str
+    auto timeString() -> str
     {
         auto now = std::chrono::floor<std::chrono::seconds>(
             std::chrono::system_clock::now());

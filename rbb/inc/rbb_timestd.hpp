@@ -12,7 +12,7 @@
 
 namespace rbb::timestd
 {
-    auto time_string() -> str;
+    auto timeString() -> str;
 }
 
 #endif // RBB_TIMESTD_HPP
