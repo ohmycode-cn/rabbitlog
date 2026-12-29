@@ -9,6 +9,10 @@
 
 <p align="center"><em>A logging library implemented on the C++26 compilation standard.</em></p>
 
+<p align="center">
+  <a href="README.md">English</a> | <a href="doc/Introduction/README.ZH_CN.md">中文</a> | <a href="doc/Introduction/README.RU_RU.md">Русский</a>
+</p>
+
 **rabbitlog** aims to provide high-performance, high-concurrency logging for modern C++ applications. This repository is a ground-up rewrite of the archived [rabbitlog-old](https://github.com/ohmycode-cn/rabbitlog-old) codebase.
 
 The project is still in its early stages. Development is currently on hiatus and is planned to resume in 2027.
@@ -33,9 +37,8 @@ All contributions must follow the per-language guides in [`doc/guidelines/`](doc
 ```
 ./
  |__ .cfg                        # Project configuration (key index)
- |   |__ env.ini                 # Required dir/file index checked by --init envr
- |__ .exa                        # C++ file template definitions
  |   |__ cxx.ini                 # Header/source templates and scaffold spec
+ |   |__ env.ini                 # Required dir/file index checked by --init envr
  |__ .lib                        # Script resource library
  |   |__ help                    # Per-script help documents
  |   |   |__ mkfile.sh.txt       # Help text for mkfile.sh
@@ -65,6 +68,10 @@ All contributions must follow the per-language guides in [`doc/guidelines/`](doc
  |   |   |   |__ c++.md          # Chinese translation of c++.md
  |   |   |   |__ go.md           # Chinese translation of go.md
  |   |   |   |__ py3.md          # Chinese translation of py3.md
+ |   |__ Introduction            # Translated project introductions
+ |   |   |__ AGENT.SYNC.GUIDE.md # Translation synchronization guide
+ |   |   |__ README.RU_RU.md     # Russian introduction
+ |   |   |__ README.ZH_CN.md     # Chinese introduction
  |__ log                         # Runtime log output (reserved)
  |__ rbb                         # C++ core library
  |   |__ inc                     # Public headers

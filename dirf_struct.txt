@@ -3,9 +3,8 @@
 project:
 ./
  |__ .cfg                        # Project configuration (key index)
- |   |__ env.ini                 # Required dir/file index checked by --init envr
- |__ .exa                        # C++ file template definitions
  |   |__ cxx.ini                 # Header/source templates and scaffold spec
+ |   |__ env.ini                 # Required dir/file index checked by --init envr
  |__ .lib                        # Script resource library
  |   |__ help                    # Per-script help documents
  |   |   |__ mkfile.sh.txt       # Help text for mkfile.sh
@@ -35,6 +34,10 @@ project:
  |   |   |   |__ c++.md          # Chinese translation of c++.md
  |   |   |   |__ go.md           # Chinese translation of go.md
  |   |   |   |__ py3.md          # Chinese translation of py3.md
+ |   |__ Introduction            # Translated project introductions
+ |   |   |__ AGENT.SYNC.GUIDE.md # Translation synchronization guide
+ |   |   |__ README.RU_RU.md     # Russian introduction
+ |   |   |__ README.ZH_CN.md     # Chinese introduction
  |__ log                         # Runtime log output (reserved)
  |__ rbb                         # C++ core library
  |   |__ inc                     # Public headers
