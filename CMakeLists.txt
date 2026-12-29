@@ -22,8 +22,8 @@ file(GLOB_RECURSE RBB_HEADERS CONFIGURE_DEPENDS
 	"${CMAKE_CURRENT_SOURCE_DIR}/rbb/*.h")
 
 if(UNIT_TEST_MODE)
-	# Unit test mode: compile every C++ file under test/rbb
-	# (api/ = preset Google Test API entry, ife/ = the only test interface)
+	# Unit test mode: compile project C++ files under test/rbb, excluding the
+	# vendored GoogleTest tree (its own tests/samples are not part of rabbitlog).
 	file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS
 		"${CMAKE_CURRENT_SOURCE_DIR}/test/rbb/*.cpp"
 		"${CMAKE_CURRENT_SOURCE_DIR}/test/rbb/*.cc"
@@ -33,6 +33,19 @@ if(UNIT_TEST_MODE)
 		"${CMAKE_CURRENT_SOURCE_DIR}/test/rbb/*.hh"
 		"${CMAKE_CURRENT_SOURCE_DIR}/test/rbb/*.hxx"
 		"${CMAKE_CURRENT_SOURCE_DIR}/test/rbb/*.h")
+	list(FILTER TEST_SOURCES EXCLUDE REGEX "/test/rbb/api/googletest/")
+	list(FILTER TEST_HEADERS EXCLUDE REGEX "/test/rbb/api/googletest/")
+
+	# Vendored GoogleTest library sources (framework only, not its tests).
+	set(GTEST_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/test/rbb/api/googletest")
+	list(APPEND TEST_SOURCES
+		"${GTEST_ROOT}/googletest/src/gtest-all.cc"
+		"${GTEST_ROOT}/googlemock/src/gmock-all.cc")
+	set(GTEST_INCLUDE_DIRS
+		"${GTEST_ROOT}/googletest/include"
+		"${GTEST_ROOT}/googletest"
+		"${GTEST_ROOT}/googlemock/include"
+		"${GTEST_ROOT}/googlemock")
 endif()
 
 if(RBB_SOURCES)
@@ -45,7 +58,8 @@ if(RBB_SOURCES)
 		target_include_directories(rabbitlog PRIVATE
 			"${CMAKE_CURRENT_SOURCE_DIR}/test/rbb/ife/inc"
 			"${CMAKE_CURRENT_SOURCE_DIR}/test/rbb/inc"
-			"${CMAKE_CURRENT_SOURCE_DIR}/test/rbb/api")
+			"${CMAKE_CURRENT_SOURCE_DIR}/test/rbb/api"
+			${GTEST_INCLUDE_DIRS})
 		target_compile_definitions(rabbitlog PRIVATE UNIT_TEST_MODE)
 	endif()
 endif()
