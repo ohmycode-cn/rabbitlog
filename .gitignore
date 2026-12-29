@@ -3,6 +3,7 @@
 # AGENT DIRECTORY: HIDE
 .mimocode/
 .opencode/
+.*code/
 
 # __ENDOF;
 ###############################################################################
@@ -99,9 +100,9 @@ bin/rabbitlog
 author.ini
 # mimo
 mimo*
-# agent session state
-shared/agent/submit.ini
-shared/agent/*.md
+# Shared agent task panel: track only the workflow readme.
+# All other files and subdirectories stay untracked while remaining on disk.
+shared/agent/*
 !shared/agent/readme.md
 
 cmake_install.cmake
