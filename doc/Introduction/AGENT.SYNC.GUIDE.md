@@ -1,0 +1,1 @@
+# If the synchronized document must be translated using project:README.md as the synchronization standard
