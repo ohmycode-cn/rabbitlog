@@ -1,33 +1,49 @@
 Usage: bash mkfile.sh [flag] (options)
 
 Flags            Options                  Details
+--cfile          <name>                   Bare base name without prefix or suffix
+                                          - (e.g. buffer). Create a C header/source
+                                          - pair under test/rbb/c/inc (crt_<name>.h)
+                                          - and test/rbb/c/src (crt_<name>.c) from
+                                          - .cfg/c23.ini; conflicts with --path,
+                                          - --root, and --file
+--cf             <name>                   Shorthand alias for --cfile
 --dis-ansi       -                        Disable all ANSI colors and print plain text
                                           - Must be the first parameter
---file           <name>                   Required. Bare base name without prefix or
-                                          - suffix (e.g. example)
+--file           <name>                   Required in C++ mode. Bare base name without
+                                          - prefix or suffix (e.g. example); conflicts
+                                          - with --cfile/--cf
 --help           -                        Show this help document
 --namespace      <ns>                     Append a namespace segment ('name' or
                                           - 'name::name1::name2') to the one derived
                                           - from --path or the template dirname,
                                           - joined with '::'
---ns             -                        Shorthand alias for --namespace
---noinc          -                        Skip header file creation; only the .cpp
-                                          - is created
---nosrc          -                        Skip source file creation; only the .hpp
-                                          - is created
---path           [subpath]                Required. [subpath] is a module directory
-                                          - holding its own inc/ and src/: the pair is
-                                          - created in <root>/[subpath]/inc and
-                                          - <root>/[subpath]/src. Without [subpath]
-                                          - the pair goes to <root>/inc and <root>/src
---root           rbb|test                 Select the root (default: rbb); test
-                                          - enables the rbb_test_ prefix
+--ns             <ns>                     Shorthand alias for --namespace
+--noinc          -                        Skip header file creation; only the source
+                                          - file (.cpp or .c) is created
+--nosrc          -                        Skip source file creation; only the header
+                                          - file (.hpp or .h) is created
+--path           [subpath]                Required in C++ mode. [subpath] is a module
+                                          - directory holding its own inc/ and src/:
+                                          - the pair is created in <root>/[subpath]/inc
+                                          - and <root>/[subpath]/src. Without [subpath]
+                                          - the pair goes to <root>/inc and <root>/src;
+                                          - conflicts with --cfile/--cf
+--root           rbb|test                 Select the C++ root (default: rbb); test
+                                          - enables the rbb_test_ prefix; conflicts
+                                          - with --cfile/--cf
 
 Example: bash mkfile.sh --path kernel --file api --ns detail
+         bash mkfile.sh --cfile buffer
 
 Output : rbb/kernel/inc/rbb_api.hpp
          rbb/kernel/src/rbb_api.cpp
          namespace rbb::kernel::detail
+
+         test/rbb/c/inc/crt_buffer.h
+         test/rbb/c/src/crt_buffer.c
+
 Note   : the target inc/ and src/ directories must already exist, either under
          <root> or under <root>/[subpath]; the script never creates directories
-         and never overwrites files
+         and never overwrites files. C files are only created under
+         test/rbb/c/{inc,src}.

@@ -8,10 +8,12 @@
 # LICENSE : GPL3.0
 # Bash std: bash 5.0 plus
 # File Introduction:
-# - A scaffolding script that creates C++ header/source files.
-# - Creates .hpp/.cpp files under rbb/ or test/rbb/ initialized from the
-#   .cfg/cxx.ini templates (banner, include guard, paired include).
-# - Supported flags: --help, --path, --file, --root, --nosrc, --noinc, --namespace, --dis-ansi.
+# - A scaffolding script that creates C++ and C header/source files.
+# - Creates .hpp/.cpp files under rbb/ or test/rbb/ from .cfg/cxx.ini.
+# - Creates .h/.c files under test/rbb/c/{inc,src} from .cfg/c23.ini when
+#   --cfile/--cf is used.
+# - Supported flags: --help, --path, --file, --root, --nosrc, --noinc,
+#   --namespace, --cfile, --cf, --dis-ansi.
 ###############################################################################
 
 ###############################################################################
@@ -44,20 +46,29 @@ fi
 # __START:
 # Constant Definition Immutable Area
 
-__ROOT_DEFAULT__="rbb"
+__ROOT_TEST_FOR_C__="test/rbb/c"
 __ROOT_TEST__="test/rbb"
+__ROOT_DEFAULT__="rbb"
+
+readonly __ROOT_TEST_FOR_C__
 readonly __ROOT_DEFAULT__
 readonly __ROOT_TEST__
 
 __PREFIX_NORMAL__="rbb"
 __PREFIX_TEST__="rbb_test"
+__PREFIX_C__="crt"
 readonly __PREFIX_NORMAL__
 readonly __PREFIX_TEST__
+readonly __PREFIX_C__
 
 __SUF_HPP__=".hpp"
 __SUF_CPP__=".cpp"
+__SUF_H__=".h"
+__SUF_C__=".c"
 readonly __SUF_HPP__
 readonly __SUF_CPP__
+readonly __SUF_H__
+readonly __SUF_C__
 
 __INC__="inc"
 __SRC__="src"
@@ -72,7 +83,9 @@ readonly __PROJECT__
 __HELP_FILE__="${__PROJECT__}/.lib/help/mkfile.sh.txt"
 readonly __HELP_FILE__
 
+__TPL_FILE_FOR_C__="${__PROJECT__}/.cfg/c23.ini"
 __TPL_FILE__="${__PROJECT__}/.cfg/cxx.ini"
+readonly __TPL_FILE_FOR_C__
 readonly __TPL_FILE__
 
 __AUTHOR_INI__="${__PROJECT__}/author.ini"
@@ -93,11 +106,23 @@ __PREFIX__="${__PREFIX_NORMAL__}"
 __SUBPATH__=""
 __FILE_NAME__=""
 __PATH_ON__="${__NO__}"
+__ROOT_ON__="${__NO__}"
+__FILE_ON__="${__NO__}"
 __NOSRC__="${__NO__}"
 __NOINC__="${__NO__}"
 __HELP_ON__="${__NO__}"
 __MKFILE_FLAG__="${__OK__}"
 __NAMESPACE__="${__NULL_STRING__}"
+__TPL_FILE_ACTIVE__="${__TPL_FILE__}"
+
+# __ENDOF;
+###############################################################################
+
+###############################################################################
+# __START:
+# Flags Area
+
+__CREATE_C_FILE__="${__NO__}"
 
 # __ENDOF;
 ###############################################################################
@@ -129,8 +154,12 @@ function _help_() {
 #   --namespace <ns>, --ns <ns>
 #               - Append a namespace segment ('name' or 'name::name1::name2') to
 #                 the namespace derived from --path or the template dirname
+#   --cfile <name>, --cf <name>
+#               - Create a C pair under test/rbb/c/{inc,src}; conflicts with
+#                 --path, --root, and --file
 # Returns:
-#   0 on success, 1 on unknown parameter or missing required parameter
+#   0 on success, 1 on unknown parameter, conflicting flags, or missing
+#   required parameter
 function _parser_() {
 	fmt_info "Parsing in progress"
 	while (($# > 0)); do
@@ -142,6 +171,11 @@ function _parser_() {
 			return 0
 			;;
 		--path)
+			if [[ "${__OK__}" == "${__CREATE_C_FILE__}" ]]; then
+				fmt_error "'--path' cannot be combined with '--cfile' or '--cf'"
+				__MKFILE_FLAG__="${__NO__}"
+				return 1
+			fi
 			shift
 			__PATH_ON__="${__OK__}"
 			if (($# > 0)) && [[ "${1}" != -* ]]; then
@@ -150,6 +184,11 @@ function _parser_() {
 			fi
 			;;
 		--file)
+			if [[ "${__OK__}" == "${__CREATE_C_FILE__}" ]]; then
+				fmt_error "'--file' cannot be combined with '--cfile' or '--cf'"
+				__MKFILE_FLAG__="${__NO__}"
+				return 1
+			fi
 			if (($# < 2)) || [[ "${2}" == -* ]]; then
 				fmt_error "'--file ?' Provide a base name after the parameter"
 				__MKFILE_FLAG__="${__NO__}"
@@ -157,15 +196,22 @@ function _parser_() {
 			fi
 			shift
 			__FILE_NAME__="${1}"
+			__FILE_ON__="${__OK__}"
 			shift
 			;;
 		--root)
+			if [[ "${__OK__}" == "${__CREATE_C_FILE__}" ]]; then
+				fmt_error "'--root' cannot be combined with '--cfile' or '--cf'"
+				__MKFILE_FLAG__="${__NO__}"
+				return 1
+			fi
 			if (($# < 2)) || [[ "${2}" == -* ]]; then
 				fmt_error "'--root ?' Provide a root path after the parameter"
 				__MKFILE_FLAG__="${__NO__}"
 				return 1
 			fi
 			shift
+			__ROOT_ON__="${__OK__}"
 			case "${1}" in
 			"test")
 				shift
@@ -186,12 +232,12 @@ function _parser_() {
 		--nosrc)
 			shift
 			__NOSRC__="${__OK__}"
-			fmt_warn "Source file creation is disabled; the .cpp file will be skipped"
+			fmt_warn "Source file creation is disabled; the source file will be skipped"
 			;;
 		--noinc)
 			shift
 			__NOINC__="${__OK__}"
-			fmt_warn "Header file creation is disabled; the .hpp file will be skipped"
+			fmt_warn "Header file creation is disabled; the header file will be skipped"
 			;;
 		--namespace | --ns)
 			if (($# < 2)) || [[ "${2}" == -* ]]; then
@@ -205,6 +251,28 @@ function _parser_() {
 			__NAMESPACE__="${1}"
 			shift
 			;;
+		--cfile | --cf)
+			if [[ "${__OK__}" == "${__PATH_ON__}" ]] ||
+				[[ "${__OK__}" == "${__ROOT_ON__}" ]] ||
+				[[ "${__OK__}" == "${__FILE_ON__}" ]]; then
+				fmt_error "'--cfile' cannot be combined with '--path', '--root', or '--file'"
+				__MKFILE_FLAG__="${__NO__}"
+				return 1
+			fi
+			if (($# < 2)) || [[ "${2}" == -* ]]; then
+				fmt_error "'--cfile ?' Provide a 'c file' after the parameter"
+				fmt_error "Expected: --cfile name or --cfile name1_name2"
+				fmt_error "The flag can be abbreviated as '--cf'"
+				__MKFILE_FLAG__="${__NO__}"
+				return 1
+			fi
+			shift
+			__FILE_NAME__="${1}"
+			shift
+			__CREATE_C_FILE__="${__OK__}"
+			__ROOT__="${__ROOT_TEST_FOR_C__}"
+			__PREFIX__="${__PREFIX_C__}"
+			;;
 		*)
 			fmt_panic "Unknown parameter '${1}'"
 			__MKFILE_FLAG__="${__NO__}"
@@ -213,13 +281,17 @@ function _parser_() {
 		esac
 	done
 
-	if [[ "${__NO__}" == "${__PATH_ON__}" ]]; then
+	if [[ "${__NO__}" == "${__CREATE_C_FILE__}" ]] && [[ "${__NO__}" == "${__PATH_ON__}" ]]; then
 		fmt_error "Missing required parameter '--path'"
 		__MKFILE_FLAG__="${__NO__}"
 		return 1
 	fi
 	if [[ -z "${__FILE_NAME__}" ]]; then
-		fmt_error "Missing required parameter '--file'"
+		if [[ "${__OK__}" == "${__CREATE_C_FILE__}" ]]; then
+			fmt_error "Missing required parameter '--cfile' or '--cf'"
+		else
+			fmt_error "Missing required parameter '--file'"
+		fi
 		__MKFILE_FLAG__="${__NO__}"
 		return 1
 	fi
@@ -241,12 +313,19 @@ function _parser_() {
 	fmt_done "Parsing completed"
 	fmt_info "Root  path: ${__ROOT__}"
 	fmt_info "Prefix    : ${__PREFIX__}"
-	fmt_info "Sub path  : ${__SUBPATH__}"
-	fmt_info "File name : ${__FILE_NAME__}"
-	fmt_info "Create hpp: ${create_hpp_}"
-	fmt_info "Create cpp: ${create_cpp_}"
-	if [[ "${__NAMESPACE__}" != "${__NULL_STRING__}" ]]; then
-		fmt_info "Namespace : ${__NAMESPACE__}"
+	if [[ "${__OK__}" == "${__CREATE_C_FILE__}" ]]; then
+		fmt_info "Language  : C"
+		fmt_info "File name : ${__FILE_NAME__}"
+		fmt_info "Create h  : ${create_hpp_}"
+		fmt_info "Create c  : ${create_cpp_}"
+	else
+		fmt_info "Sub path  : ${__SUBPATH__}"
+		fmt_info "File name : ${__FILE_NAME__}"
+		fmt_info "Create hpp: ${create_hpp_}"
+		fmt_info "Create cpp: ${create_cpp_}"
+		if [[ "${__NAMESPACE__}" != "${__NULL_STRING__}" ]]; then
+			fmt_info "Namespace : ${__NAMESPACE__}"
+		fi
 	fi
 	return 0
 }
@@ -289,9 +368,10 @@ function _ini_value_() {
 	return 1
 }
 
-# Description: Print the body of one template section from .cfg/cxx.ini.
-#   Section headers are matched exactly; ini comment lines (a hash followed
-#   by a space or end of line) are omitted, preprocessor lines are kept.
+# Description: Print the body of one template section from the active
+#   template file (.cfg/cxx.ini or .cfg/c23.ini). Section headers are matched
+#   exactly; ini comment lines (a hash followed by a space or end of line) are
+#   omitted, preprocessor lines are kept.
 # Args:
 #   $1 - Section name without brackets
 # Returns:
@@ -319,7 +399,7 @@ function _tpl_section_() {
 			continue
 		fi
 		echo -e "${line_}"
-	done <"${__TPL_FILE__}"
+	done <"${__TPL_FILE_ACTIVE__}"
 	return 0
 }
 
@@ -414,8 +494,8 @@ function _init_file_() {
 
 # Description: Validate the scaffolding request and create the enabled files
 #   (header and/or source; --nosrc and --noinc each skip one side) with
-#   content rendered from .cfg/cxx.ini. Directories are never created and
-#   existing files are never overwritten.
+#   content rendered from .cfg/cxx.ini or .cfg/c23.ini. Directories are never
+#   created and existing files are never overwritten.
 # Args:
 #   None
 # Returns:
@@ -431,24 +511,34 @@ function _mkfile_() {
 
 	local inc_dir_=""
 	local src_dir_=""
-	local hpp_file_=""
-	local cpp_file_=""
-	local hpp_section_=""
-	local cpp_section_=""
+	local h_file_=""
+	local c_file_=""
+	local h_suf_=""
+	local c_suf_=""
+	local h_section_=""
+	local c_section_=""
 	local dirname_=""
 	local ns_=""
+
+	if [[ "${__OK__}" == "${__CREATE_C_FILE__}" ]]; then
+		__TPL_FILE_ACTIVE__="${__TPL_FILE_FOR_C__}"
+	else
+		__TPL_FILE_ACTIVE__="${__TPL_FILE__}"
+	fi
 
 	if [[ -z "${__FILE_NAME__}" ]] || [[ "${__FILE_NAME__}" == *[!A-Za-z0-9_]* ]]; then
 		fmt_panic "Invalid file name '${__FILE_NAME__}': expected [A-Za-z0-9_]+ without prefix or suffix"
 		return 1
 	fi
-	if [[ "${__FILE_NAME__}" == rbb_* ]]; then
-		fmt_panic "Invalid file name '${__FILE_NAME__}': must not carry the '${__PREFIX_NORMAL__}_' prefix"
+	if [[ "${__FILE_NAME__}" == "${__PREFIX_NORMAL__}_"* ]] ||
+		[[ "${__FILE_NAME__}" == "${__PREFIX_TEST__}_"* ]] ||
+		[[ "${__FILE_NAME__}" == "${__PREFIX_C__}_"* ]]; then
+		fmt_panic "Invalid file name '${__FILE_NAME__}': must not carry a reserved project prefix"
 		return 1
 	fi
 
-	if [[ ! -f "${__TPL_FILE__}" ]]; then
-		fmt_panic "Missing template file: ${__TPL_FILE__}"
+	if [[ ! -f "${__TPL_FILE_ACTIVE__}" ]]; then
+		fmt_panic "Missing template file: ${__TPL_FILE_ACTIVE__}"
 		return 1
 	fi
 	if [[ ! -f "${__AUTHOR_INI__}" ]]; then
@@ -488,32 +578,41 @@ function _mkfile_() {
 		src_dir_="${__PROJECT__}/${__ROOT__}/${__SUBPATH__}/${__SRC__}"
 	fi
 
+	if [[ "${__OK__}" == "${__CREATE_C_FILE__}" ]]; then
+		h_suf_="${__SUF_H__}"
+		c_suf_="${__SUF_C__}"
+		h_section_="C23 HEADER FILE (TEST MODE)"
+		c_section_="C SOURCE FILE (TEST MODE)"
+		dirname_=""
+	else
+		h_suf_="${__SUF_HPP__}"
+		c_suf_="${__SUF_CPP__}"
+		if [[ "${__PREFIX_TEST__}" == "${__PREFIX__}" ]]; then
+			h_section_="CPP HEADER FILE (TEST MODE)"
+			c_section_="CPP SOURCE FILE (TEST MODE)"
+		else
+			h_section_="CPP HEADER FILE"
+			c_section_="CPP SOURCE FILE"
+		fi
+		if [[ -n "${__SUBPATH__}" ]]; then
+			dirname_="${__SUBPATH__//"/"/::}"
+		else
+			dirname_="$(_ini_value_ "${__TPL_FILE_ACTIVE__}" "dirname")"
+		fi
+		if [[ -n "${ns_}" ]]; then
+			if [[ -n "${dirname_}" ]]; then
+				dirname_="${dirname_}::${ns_}"
+			else
+				dirname_="${ns_}"
+			fi
+		fi
+	fi
+
 	if [[ "${__NO__}" == "${__NOINC__}" ]]; then
-		hpp_file_="${inc_dir_}/${__PREFIX__}_${__FILE_NAME__}${__SUF_HPP__}"
+		h_file_="${inc_dir_}/${__PREFIX__}_${__FILE_NAME__}${h_suf_}"
 	fi
 	if [[ "${__NO__}" == "${__NOSRC__}" ]]; then
-		cpp_file_="${src_dir_}/${__PREFIX__}_${__FILE_NAME__}${__SUF_CPP__}"
-	fi
-
-	if [[ "${__PREFIX_TEST__}" == "${__PREFIX__}" ]]; then
-		hpp_section_="CPP HEADER FILE (TEST MODE)"
-		cpp_section_="CPP SOURCE FILE (TEST MODE)"
-	else
-		hpp_section_="CPP HEADER FILE"
-		cpp_section_="CPP SOURCE FILE"
-	fi
-
-	if [[ -n "${__SUBPATH__}" ]]; then
-		dirname_="${__SUBPATH__//"/"/::}"
-	else
-		dirname_="$(_ini_value_ "${__TPL_FILE__}" "dirname")"
-	fi
-	if [[ -n "${ns_}" ]]; then
-		if [[ -n "${dirname_}" ]]; then
-			dirname_="${dirname_}::${ns_}"
-		else
-			dirname_="${ns_}"
-		fi
+		c_file_="${src_dir_}/${__PREFIX__}_${__FILE_NAME__}${c_suf_}"
 	fi
 
 	if [[ "${__NO__}" == "${__NOINC__}" ]]; then
@@ -521,8 +620,8 @@ function _mkfile_() {
 			fmt_panic "Missing target directory: ${inc_dir_}"
 			return 1
 		fi
-		if [[ -e "${hpp_file_}" ]]; then
-			fmt_panic "Target already exists: ${hpp_file_}"
+		if [[ -e "${h_file_}" ]]; then
+			fmt_panic "Target already exists: ${h_file_}"
 			return 1
 		fi
 	fi
@@ -531,23 +630,23 @@ function _mkfile_() {
 			fmt_panic "Missing target directory: ${src_dir_}"
 			return 1
 		fi
-		if [[ -e "${cpp_file_}" ]]; then
-			fmt_panic "Target already exists: ${cpp_file_}"
+		if [[ -e "${c_file_}" ]]; then
+			fmt_panic "Target already exists: ${c_file_}"
 			return 1
 		fi
 	fi
 
 	if [[ "${__NO__}" == "${__NOINC__}" ]]; then
-		if ! _init_file_ "${hpp_file_}" "${hpp_section_}" "${dirname_}"; then
+		if ! _init_file_ "${h_file_}" "${h_section_}" "${dirname_}"; then
 			return 1
 		fi
-		fmt_done "Created ${hpp_file_}"
+		fmt_done "Created ${h_file_}"
 	fi
 	if [[ "${__NO__}" == "${__NOSRC__}" ]]; then
-		if ! _init_file_ "${cpp_file_}" "${cpp_section_}" "${dirname_}"; then
+		if ! _init_file_ "${c_file_}" "${c_section_}" "${dirname_}"; then
 			return 1
 		fi
-		fmt_done "Created ${cpp_file_}"
+		fmt_done "Created ${c_file_}"
 	fi
 	return 0
 }

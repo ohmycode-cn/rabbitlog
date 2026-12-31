@@ -37,6 +37,7 @@ All contributions must follow the per-language guides in [`doc/guidelines/`](doc
 ```
 ./
  |__ .cfg                        # Project configuration (key index)
+ |   |__ c23.ini                 # C23 test header/source templates
  |   |__ cxx.ini                 # Header/source templates and scaffold spec
  |   |__ env.ini                 # Required dir/file index checked by --init envr
  |__ .lib                        # Script resource library
@@ -91,6 +92,9 @@ All contributions must follow the per-language guides in [`doc/guidelines/`](doc
  |   |__ rbb                     # Unit tests for the C++ core
  |   |   |__ api                 # Google Test API entry
  |   |   |   |__ googletest      # Vendored GoogleTest framework
+ |   |   |__ c                   # C test tree
+ |   |   |   |__ inc             # C test headers
+ |   |   |   |__ src             # C test sources
  |   |   |__ ife                 # Only test interface, started from rbb/src/main.cpp
  |   |   |   |__ inc             # Test interface headers
  |   |   |   |__ src             # Test interface sources
@@ -113,7 +117,7 @@ All contributions must follow the per-language guides in [`doc/guidelines/`](doc
  |__ dirf_struct.txt             # This directory structure document
  |__ index.html                  # Static project landing page
  |__ local.mkstd.cmake           # Compile-standard module (untracked, created manually)
- |__ mkfile.sh                   # C++ header/source pair scaffolding script
+ |__ mkfile.sh                   # C/C++ header/source pair scaffolding script
  |__ runcmp.sh                   # Build and test driver script
 ```
 
