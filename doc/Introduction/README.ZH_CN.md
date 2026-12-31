@@ -111,6 +111,7 @@
  |__ README.md                   # Project introduction (C++26 header)
  |__ author.ini                  # Commit author identity (local, gitignored)
  |__ dirf_struct.txt             # This directory structure document
+ |__ index.html                  # Static project landing page
  |__ local.mkstd.cmake           # Compile-standard module (untracked, created manually)
  |__ mkfile.sh                   # C++ header/source pair scaffolding script
  |__ runcmp.sh                   # Build and test driver script
