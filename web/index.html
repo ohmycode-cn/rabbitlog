@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07110f">
+  <meta name="description" content="rabbitlog — a logging library implemented on the C++26 compilation standard.">
+  <title>rabbitlog — Modern C++26 logging</title>
+  <style>
+    :root {
+      --bg: #07110f;
+      --bg-soft: #0b1915;
+      --panel: rgba(11, 27, 22, 0.78);
+      --panel-strong: rgba(13, 32, 26, 0.94);
+      --line: rgba(173, 255, 205, 0.13);
+      --line-strong: rgba(173, 255, 205, 0.26);
+      --text: #ebf5ef;
+      --muted: #9ab3a6;
+      --faint: #668074;
+      --mint: #a9ffc3;
+      --lime: #ddff74;
+      --amber: #ffc76b;
+      --cyan: #7ce8e0;
+      --radius: 22px;
+      --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 96px;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: rgba(169, 255, 195, 0.25);
+      color: #fff;
+    }
+
+    a { color: inherit; }
+
+    button { font: inherit; }
+
+    .skip-link {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 1000;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--lime);
+      color: #07110f;
+      font-weight: 700;
+      transform: translateY(-160%);
+      transition: transform 0.2s ease;
+    }
+
+    .skip-link:focus { transform: translateY(0); }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(64, 196, 132, 0.16), transparent 32rem),
+        radial-gradient(circle at 88% 28%, rgba(124, 232, 224, 0.09), transparent 28rem),
+        radial-gradient(circle at 52% 100%, rgba(221, 255, 116, 0.06), transparent 34rem),
+        var(--bg);
+    }
+
+    .backdrop::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(169, 255, 195, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(169, 255, 195, 0.045) 1px, transparent 1px);
+      background-size: 68px 68px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 76%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 76%);
+    }
+
+    .backdrop::after {
+      content: "";
+      position: absolute;
+      width: 540px;
+      height: 540px;
+      top: -260px;
+      right: -170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(169, 255, 195, 0.12), transparent 64%);
+      filter: blur(4px);
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(-32px, 38px, 0) scale(1.08); }
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 16px 0;
+      background: rgba(7, 17, 15, 0.72);
+      border-bottom: 1px solid transparent;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .site-header.scrolled {
+      border-color: var(--line);
+      background: rgba(7, 17, 15, 0.9);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 1.12rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line-strong);
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(169, 255, 195, 0.14), rgba(221, 255, 116, 0.03));
+      color: var(--mint);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .brand-mark svg { width: 26px; height: 26px; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .nav-links a {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--text);
+      background: rgba(169, 255, 195, 0.07);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid rgba(255, 199, 107, 0.22);
+      border-radius: 999px;
+      background: rgba(255, 199, 107, 0.07);
+      color: var(--amber);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 12px rgba(255, 199, 107, 0.9);
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.76); }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 11px 16px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--mint), var(--lime));
+      color: #07110f;
+      box-shadow: 0 10px 28px rgba(169, 255, 195, 0.17);
+    }
+
+    .btn-primary:hover { box-shadow: 0 14px 34px rgba(169, 255, 195, 0.26); }
+
+    .btn-ghost {
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(169, 255, 195, 0.44);
+      background: rgba(169, 255, 195, 0.07);
+    }
+
+    .btn-sm { padding: 9px 14px; font-size: 0.84rem; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      align-items: center;
+      gap: clamp(36px, 6vw, 82px);
+      padding: clamp(64px, 9vw, 112px) 0 72px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 22px;
+      color: var(--mint);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 26px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--mint));
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      max-width: 11ch;
+      margin-bottom: 24px;
+      font-size: clamp(3.15rem, 6.4vw, 5.7rem);
+      line-height: 0.96;
+      letter-spacing: -0.065em;
+      font-weight: 800;
+    }
+
+    h1 .accent {
+      color: transparent;
+      background: linear-gradient(120deg, var(--mint), var(--lime) 56%, var(--cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      max-width: 56ch;
+      margin-bottom: 28px;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.5vw, 1.12rem);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .hero-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: 52ch;
+      margin: 0;
+      color: var(--faint);
+      font-size: 0.87rem;
+    }
+
+    .hero-note svg {
+      flex: 0 0 auto;
+      width: 17px;
+      height: 17px;
+      margin-top: 3px;
+      color: var(--amber);
+    }
+
+    .hero-visual {
+      position: relative;
+      min-width: 0;
+    }
+
+    .hero-visual::before {
+      content: "";
+      position: absolute;
+      inset: 12% -10% 4% 8%;
+      z-index: -1;
+      border-radius: 50%;
+      background: rgba(169, 255, 195, 0.13);
+      filter: blur(55px);
+    }
+
+    .floating-tag {
+      position: absolute;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      background: rgba(7, 17, 15, 0.82);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
+      backdrop-filter: blur(12px);
+    }
+
+    .floating-tag strong { color: var(--mint); font-weight: 600; }
+
+    .floating-tag.one { top: -18px; right: 7%; animation: float 6s ease-in-out infinite; }
+    .floating-tag.two { bottom: -20px; left: -4%; animation: float 7s ease-in-out infinite 0.8s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    .terminal {
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: linear-gradient(155deg, rgba(14, 34, 27, 0.96), rgba(7, 18, 15, 0.98));
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transform: perspective(1200px) rotateY(-2.5deg) rotateX(1.5deg);
+      transition: transform 0.35s ease, border-color 0.35s ease;
+    }
+
+    .terminal:hover {
+      transform: perspective(1200px) rotateY(0deg) rotateX(0deg) translateY(-4px);
+      border-color: rgba(169, 255, 195, 0.38);
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px 17px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .terminal-dots { display: flex; gap: 6px; }
+
+    .terminal-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #314a3f;
+    }
+
+    .terminal-dots span:nth-child(1) { background: #ff776f; }
+    .terminal-dots span:nth-child(2) { background: var(--amber); }
+    .terminal-dots span:nth-child(3) { background: var(--mint); }
+
+    .terminal-title {
+      margin-left: 4px;
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+    }
+
+    .terminal-body { padding: 20px 20px 16px; }
+
+    .terminal-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .style-switcher {
+      display: inline-flex;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.16);
+    }
+
+    .style-switcher button {
+      padding: 5px 9px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .style-switcher button[aria-pressed="true"] {
+      background: rgba(169, 255, 195, 0.12);
+      color: var(--mint);
+    }
+
+    .output {
+      min-height: 152px;
+      margin: 0;
+      padding: 0;
+      color: #d9f7e5;
+      font-family: var(--mono);
+      font-size: clamp(0.72rem, 1.35vw, 0.83rem);
+      line-height: 1.85;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .output .dim { color: var(--faint); }
+    .output .green { color: var(--mint); }
+    .output .yellow { color: var(--amber); }
+    .output .cyan { color: var(--cyan); }
+    .output .lime { color: var(--lime); }
+    .output .cursor {
+      display: inline-block;
+      width: 7px;
+      height: 1.05em;
+      margin-left: 2px;
+      vertical-align: -0.18em;
+      background: var(--mint);
+      animation: blink 1.1s steps(2, start) infinite;
+    }
+
+    @keyframes blink { to { visibility: hidden; } }
+
+    .terminal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      border-top: 1px solid var(--line);
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 0.67rem;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .copy-btn:hover,
+    .copy-btn:focus-visible {
+      color: var(--mint);
+      border-color: var(--line);
+      background: rgba(169, 255, 195, 0.05);
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      overflow: hidden;
+      margin-bottom: clamp(78px, 10vw, 128px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(11, 27, 22, 0.5);
+    }
+
+    .meta-item {
+      padding: 20px 22px;
+      border-right: 1px solid var(--line);
+    }
+
+    .meta-item:last-child { border-right: 0; }
+
+    .meta-label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .meta-value {
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 650;
+    }
+
+    .meta-value span { color: var(--mint); }
+
+    section { scroll-margin-top: 96px; }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 32px;
+      margin-bottom: 34px;
+    }
+
+    .section-head h2 {
+      max-width: 15ch;
+      margin-bottom: 0;
+      font-size: clamp(2rem, 4vw, 3.35rem);
+      line-height: 1.04;
+      letter-spacing: -0.045em;
+    }
+
+    .section-head p {
+      max-width: 44ch;
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .features { padding-bottom: clamp(78px, 10vw, 128px); }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .feature-card {
+      position: relative;
+      overflow: hidden;
+      padding: 25px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(14, 34, 27, 0.7), rgba(8, 21, 17, 0.5));
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .feature-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -30% -55% auto;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(169, 255, 195, 0.09), transparent 68%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(169, 255, 195, 0.25);
+      background: linear-gradient(145deg, rgba(16, 39, 31, 0.86), rgba(8, 21, 17, 0.62));
+    }
+
+    .feature-card:hover::after { opacity: 1; }
+
+    .feature-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: rgba(169, 255, 195, 0.07);
+      color: var(--mint);
+    }
+
+    .feature-icon svg { width: 21px; height: 21px; }
+
+    .feature-card h3 {
+      margin-bottom: 8px;
+      font-size: 1.06rem;
+      letter-spacing: -0.02em;
+    }
+
+    .feature-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: clamp(34px, 6vw, 78px);
+      padding-bottom: clamp(78px, 10vw, 128px);
+    }
+
+    .split h2 {
+      margin-bottom: 18px;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.05;
+      letter-spacing: -0.045em;
+    }
+
+    .split p { color: var(--muted); }
+
+    .check-list {
+      display: grid;
+      gap: 11px;
+      margin: 24px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .check-list li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .check-list svg {
+      flex: 0 0 auto;
+      width: 17px;
+      height: 17px;
+      margin-top: 4px;
+      color: var(--mint);
+    }
+
+    .tree-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(9, 23, 19, 0.7);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
+    }
+
+    .tree-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--line);
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 0.69rem;
+    }
+
+    .tree-body {
+      margin: 0;
+      padding: 22px;
+      overflow-x: auto;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.9;
+      white-space: pre;
+    }
+
+    .tree-body .root { color: var(--text); }
+    .tree-body .dir { color: var(--mint); }
+    .tree-body .note { color: var(--faint); }
+
+    .roadmap {
+      padding-bottom: clamp(78px, 10vw, 128px);
+    }
+
+    .roadmap-panel {
+      display: grid;
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 34px;
+      padding: clamp(26px, 4vw, 42px);
+      border: 1px solid rgba(255, 199, 107, 0.2);
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 92% 20%, rgba(255, 199, 107, 0.1), transparent 24rem),
+        rgba(12, 29, 24, 0.62);
+    }
+
+    .roadmap-panel h2 {
+      margin-bottom: 14px;
+      font-size: clamp(2rem, 3.7vw, 3rem);
+      line-height: 1.05;
+      letter-spacing: -0.045em;
+    }
+
+    .roadmap-panel p { margin-bottom: 0; color: var(--muted); }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(7, 17, 15, 0.42);
+    }
+
+    .timeline-time {
+      color: var(--amber);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .timeline-item strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 0.92rem;
+    }
+
+    .timeline-item span:last-child {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .docs {
+      padding-bottom: clamp(70px, 9vw, 112px);
+    }
+
+    .doc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .doc-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 164px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: rgba(11, 27, 22, 0.52);
+      text-decoration: none;
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    }
+
+    .doc-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(169, 255, 195, 0.3);
+      background: rgba(16, 39, 31, 0.7);
+    }
+
+    .doc-card .doc-type {
+      margin-bottom: auto;
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .doc-card strong {
+      margin: 18px 0 5px;
+      font-size: 0.98rem;
+    }
+
+    .doc-card span:last-child {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .doc-arrow {
+      align-self: flex-end;
+      margin-top: 12px;
+      color: var(--mint);
+      font-size: 1.05rem;
+      transition: transform 0.2s ease;
+    }
+
+    .doc-card:hover .doc-arrow { transform: translate(2px, -2px); }
+
+    .site-footer {
+      padding: 28px 0 38px;
+      border-top: 1px solid var(--line);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      color: var(--faint);
+      font-size: 0.82rem;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-rabbit {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--mint);
+    }
+
+    .footer-rabbit svg { width: 19px; height: 19px; }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .footer-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover { color: var(--mint); }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--mint);
+      outline-offset: 3px;
+    }
+
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; padding-top: 68px; }
+      .hero-visual { max-width: 620px; margin: 0 auto; width: 100%; }
+      .floating-tag.two { left: 8px; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .split { grid-template-columns: 1fr; }
+      .roadmap-panel { grid-template-columns: 1fr; }
+      .doc-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 760px) {
+      .container { width: min(100% - 32px, 1180px); }
+      .nav-links { display: none; }
+      .status-pill { display: none; }
+      .site-header { padding: 12px 0; }
+      .hero { padding-top: 48px; }
+      h1 { font-size: clamp(2.9rem, 15vw, 4.4rem); }
+      .terminal { transform: none; border-radius: 18px; }
+      .floating-tag { display: none; }
+      .meta-strip { grid-template-columns: repeat(2, 1fr); }
+      .meta-item:nth-child(2) { border-right: 0; }
+      .meta-item:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .section-head { display: block; }
+      .section-head p { margin-top: 14px; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .timeline-item { grid-template-columns: 1fr; gap: 4px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (max-width: 480px) {
+      .doc-grid { grid-template-columns: 1fr; }
+      .hero-actions .btn { flex: 1 1 150px; }
+      .terminal-body { padding: 16px; }
+      .terminal-footer { padding: 10px 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <div class="container nav">
+      <a class="brand" href="#top" aria-label="rabbitlog home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 27C19 14 19 8 25 8c5 0 6 10 5 19"/>
+            <path d="M34 27c-1-9 0-19 5-19 6 0 6 6 2 19"/>
+            <path d="M18 32c2-8 10-11 14-11s12 3 14 11c3 10-3 19-14 19s-17-9-14-19Z"/>
+            <circle cx="27" cy="35" r="1.8" fill="currentColor" stroke="none"/>
+            <circle cx="37" cy="35" r="1.8" fill="currentColor" stroke="none"/>
+            <path d="M29 42c2 2 4 2 6 0"/>
+          </svg>
+        </span>
+        rabbitlog
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#layout">Layout</a></li>
+          <li><a href="#roadmap">Roadmap</a></li>
+          <li><a href="#docs">Docs</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>Hiatus until 2027</span>
+        <a class="btn btn-ghost btn-sm" href="../README.md">README <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero container" aria-labelledby="hero-title">
+      <div class="hero-copy reveal">
+        <div class="eyebrow">C++26 logging library</div>
+        <h1 id="hero-title">Logs that <span class="accent">keep pace</span> with modern C++.</h1>
+        <p class="hero-sub">
+          <strong>rabbitlog</strong> aims to provide high-performance, high-concurrency logging for modern C++ applications. This repository is a ground-up rewrite of the archived <em>rabbitlog-old</em> codebase.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="../README.md">Read the README <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#features">Explore features</a>
+        </div>
+        <p class="hero-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5h.01"/>
+          </svg>
+          <span>Early-stage rewrite. Development is currently on hiatus and is planned to resume in 2027.</span>
+        </p>
+      </div>
+
+      <div class="hero-visual reveal">
+        <div class="floating-tag one"><strong>C++26</strong> · CMake</div>
+        <div class="floating-tag two"><strong>GPL-3.0</strong> · Open source</div>
+
+        <div class="terminal" aria-label="FormatText output preview">
+          <div class="terminal-bar">
+            <span class="terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="terminal-title">rabbitlog / FormatText</span>
+          </div>
+          <div class="terminal-body">
+            <div class="terminal-kicker">
+              <span>output preview</span>
+              <div class="style-switcher" role="group" aria-label="Output style">
+                <button type="button" data-style="default" aria-pressed="true">default</button>
+                <button type="button" data-style="single" aria-pressed="false">single line</button>
+              </div>
+            </div>
+            <pre class="output" id="formatOutput" tabindex="0"></pre>
+          </div>
+          <div class="terminal-footer">
+            <span id="styleHint">FormatStyles::DEFAULT_STYLE</span>
+            <button class="copy-btn" type="button" id="copyOutput">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <section class="meta-strip reveal" aria-label="Project facts">
+        <div class="meta-item">
+          <span class="meta-label">Language</span>
+          <span class="meta-value"><span>C++</span>26</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Build system</span>
+          <span class="meta-value">CMake</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">License</span>
+          <span class="meta-value">GPL-3.0</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Status</span>
+          <span class="meta-value">Resume <span>2027</span> (planned)</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="features container" id="features" aria-labelledby="features-title">
+      <div class="section-head reveal">
+        <h2 id="features-title">Built on clear, small foundations.</h2>
+        <p>The codebase is intentionally early, with focused modules that make the rewrite easy to follow and extend.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3"/><path d="m16 9 4 3-4 3"/><path d="m13 6-2 12"/></svg>
+          </div>
+          <h3>C++26 from the start</h3>
+          <p>Uses the C++26 compilation standard and modern utilities such as <code>std::format</code> and <code>std::println</code>.</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h10"/><path d="M4 18h7"/><path d="M17 15v6"/><path d="m14 18 3 3 3-3"/></svg>
+          </div>
+          <h3>Text format styles</h3>
+          <p><code>FormatText</code> renders compact single-line entries or indented multi-line entries with token-based punctuation.</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4a5 5 0 0 0 5-5c0-2.2-4-4-9-4Z"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7" r="1" fill="currentColor" stroke="none"/></svg>
+          </div>
+          <h3>Colorized output</h3>
+          <p>The color module builds ANSI sequences with configurable highlighting, compatibility prefix, and bold font options.</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v16H7z"/><path d="M10 8h4"/><path d="M10 12h4"/><path d="M10 16h2"/></svg>
+          </div>
+          <h3>Token replacement map</h3>
+          <p>A central <code>token_map()</code> pairs log keys with display tokens, keeping formatting vocabulary consistent.</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-4 8a3 3 0 0 0 2.6 4.5h6.8A3 3 0 0 0 18 17l-4-8V3"/><path d="M8.5 14h7"/></svg>
+          </div>
+          <h3>Test-first harness</h3>
+          <p>GoogleTest cases and a dedicated interface entry point exercise color output and text formatting through one runner.</p>
+        </article>
+
+        <article class="feature-card reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 7.6 8 9 4.6-1.4 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3>Open source</h3>
+          <p>Released under GPL-3.0, with per-language style guides and contribution rules kept alongside the code.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="split container" id="layout" aria-labelledby="layout-title">
+      <div class="reveal">
+        <div class="eyebrow">Project layout</div>
+        <h2 id="layout-title">A small tree with room to grow.</h2>
+        <p>The repository separates the C++ core, test tree, documentation, shared scripts, and tooling so each part stays easy to navigate.</p>
+        <ul class="check-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            <span><strong>rbb/</strong> holds public headers and implementation sources for the core library.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            <span><strong>test/rbb/</strong> contains GoogleTest cases and the isolated test interface.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            <span><strong>doc/</strong> keeps language guidelines and translated introductions in sync.</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+            <span><strong>srs/</strong> provides shared logging utilities for scripts in several languages.</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="tree-card reveal">
+        <div class="tree-head">
+          <span>repository tree</span>
+          <span>rabbitlog/</span>
+        </div>
+        <pre class="tree-body" aria-label="Project directory tree"><span class="root">rabbitlog/</span>
+├── <span class="dir">rbb/</span>          <span class="note"># C++26 core library</span>
+│   ├── inc/      <span class="note"># public headers</span>
+│   └── src/      <span class="note"># implementation sources</span>
+├── <span class="dir">test/rbb/</span>     <span class="note"># GoogleTest + interface entry</span>
+├── <span class="dir">doc/</span>          <span class="note"># style guides &amp; introductions</span>
+├── <span class="dir">srs/</span>          <span class="note"># shared resource scripts</span>
+├── <span class="dir">web/</span>          <span class="note"># this static page</span>
+├── CMakeLists.txt
+└── README.md</pre>
+      </div>
+    </section>
+
+    <section class="roadmap container" id="roadmap" aria-labelledby="roadmap-title">
+      <div class="roadmap-panel reveal">
+        <div>
+          <div class="eyebrow">Roadmap</div>
+          <h2 id="roadmap-title">Paused, not forgotten.</h2>
+          <p>rabbitlog is an early-stage rewrite. The foundation is in place, and active development is planned to pick up again in 2027.</p>
+        </div>
+        <div class="timeline" aria-label="Project roadmap">
+          <div class="timeline-item">
+            <span class="timeline-time">Now</span>
+            <div>
+              <strong>Early-stage rewrite</strong>
+              <span>C++26 core modules, formatting foundations, and test harness are being shaped.</span>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <span class="timeline-time">Paused</span>
+            <div>
+              <strong>Development on hiatus</strong>
+              <span>The project is not under active development right now.</span>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <span class="timeline-time">2027</span>
+            <div>
+              <strong>Planned resumption</strong>
+              <span>Work is planned to resume and continue building toward the logging library vision.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="docs container" id="docs" aria-labelledby="docs-title">
+      <div class="section-head reveal">
+        <h2 id="docs-title">Read the source of truth.</h2>
+        <p>Start with the README, then dive into the language guides and translated introductions.</p>
+      </div>
+
+      <div class="doc-grid">
+        <a class="doc-card reveal" href="../README.md">
+          <span class="doc-type">Overview</span>
+          <strong>README</strong>
+          <span>Project introduction and layout</span>
+          <span class="doc-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="doc-card reveal" href="../doc/guidelines/c++.md">
+          <span class="doc-type">Guideline</span>
+          <strong>C++ Style Guide</strong>
+          <span>C++26 conventions and annotations</span>
+          <span class="doc-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="doc-card reveal" href="../doc/Introduction/README.ZH_CN.md">
+          <span class="doc-type">Introduction</span>
+          <strong>中文介绍</strong>
+          <span>Project overview in Chinese</span>
+          <span class="doc-arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="doc-card reveal" href="../doc/Introduction/README.RU_RU.md">
+          <span class="doc-type">Introduction</span>
+          <strong>Русский</strong>
+          <span>Project overview in Russian</span>
+          <span class="doc-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="footer-rabbit" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 27C19 14 19 8 25 8c5 0 6 10 5 19"/><path d="M34 27c-1-9 0-19 5-19 6 0 6 6 2 19"/><path d="M18 32c2-8 10-11 14-11s12 3 14 11c3 10-3 19-14 19s-17-9-14-19Z"/>
+          </svg>
+        </span>
+        <span>rabbitlog · GPL-3.0 · Built for C++26</span>
+      </div>
+      <div class="footer-links">
+        <a href="../README.md">README</a>
+        <a href="../doc/guidelines/c++.md">Guidelines</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const output = document.getElementById("formatOutput");
+      const styleHint = document.getElementById("styleHint");
+      const copyButton = document.getElementById("copyOutput");
+      const styleButtons = Array.from(document.querySelectorAll("[data-style]"));
+
+      const outputs = {
+        default: '<span class="dim">[</span><span class="green">2026-12-31-09-42-18</span><span class="dim">]</span> <span class="cyan">src/main.cpp</span><span class="dim">:</span><span class="lime">42</span>\n    <span class="dim">|</span>\n    <span class="dim">+--(</span><span class="yellow">INFO</span><span class="dim">):</span> boot sequence complete\n<span class="cursor" aria-hidden="true"></span>',
+        single: '<span class="dim">[</span><span class="green">2026-12-31-09-42-18</span><span class="dim">]</span> <span class="yellow">INFO</span> boot sequence complete <span class="cyan">src/main.cpp</span><span class="dim">:</span><span class="lime">42</span>\n<span class="cursor" aria-hidden="true"></span>'
+      };
+
+      const hints = {
+        default: "FormatStyles::DEFAULT_STYLE",
+        single: "FormatStyles::SINGLE_LINE_STYLE"
+      };
+
+      let activeStyle = "default";
+
+      function setStyle(style) {
+        activeStyle = style;
+        output.innerHTML = outputs[style];
+        styleHint.textContent = hints[style];
+        styleButtons.forEach(function (button) {
+          button.setAttribute("aria-pressed", String(button.dataset.style === style));
+        });
+      }
+
+      styleButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          setStyle(button.dataset.style);
+        });
+      });
+
+      copyButton.addEventListener("click", async function () {
+        const plain = activeStyle === "single"
+          ? "[2026-12-31-09-42-18] INFO boot sequence complete src/main.cpp:42"
+          : "[2026-12-31-09-42-18] src/main.cpp:42\n    |\n    +--(INFO): boot sequence complete";
+        try {
+          await navigator.clipboard.writeText(plain);
+          copyButton.querySelector("span").textContent = "Copied";
+        } catch (error) {
+          copyButton.querySelector("span").textContent = "Select & copy";
+        }
+        window.setTimeout(function () {
+          copyButton.querySelector("span").textContent = "Copy";
+        }, 1600);
+      });
+
+      const header = document.querySelector(".site-header");
+      function updateHeader() {
+        header.classList.toggle("scrolled", window.scrollY > 12);
+      }
+      updateHeader();
+      window.addEventListener("scroll", updateHeader, { passive: true });
+
+      const revealItems = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+
+        revealItems.forEach(function (item) {
+          observer.observe(item);
+        });
+      } else {
+        revealItems.forEach(function (item) {
+          item.classList.add("visible");
+        });
+      }
+
+      setStyle("default");
+    })();
+  </script>
+</body>
+</html>
