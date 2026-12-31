@@ -10,7 +10,7 @@
 <p align="center"><em>A logging library implemented on the C++26 compilation standard.</em></p>
 
 <p align="center">
-  <a href="README.md">English</a> | <a href="doc/Introduction/README.ZH_CN.md">中文</a> | <a href="doc/Introduction/README.RU_RU.md">Русский</a>
+  <a href="https://ohmycode-cn.github.io/rabbitlog/">🌐 Website</a> | <a href="README.md">English</a> | <a href="doc/Introduction/README.ZH_CN.md">中文</a> | <a href="doc/Introduction/README.RU_RU.md">Русский</a>
 </p>
 
 **rabbitlog** aims to provide high-performance, high-concurrency logging for modern C++ applications. This repository is a ground-up rewrite of the archived [rabbitlog-old](https://github.com/ohmycode-cn/rabbitlog-old) codebase.
