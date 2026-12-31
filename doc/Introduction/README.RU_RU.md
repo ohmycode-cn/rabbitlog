@@ -43,6 +43,7 @@
  |__ .lib                        # Script resource library
  |   |__ help                    # Per-script help documents
  |   |   |__ mkfile.sh.txt       # Help text for mkfile.sh
+ |   |   |__ rebuild-index-cache.sh.txt # Help text for rebuild-index-cache.sh
  |   |   |__ runcmp.sh.txt       # Help text for runcmp.sh
  |   |__ template                # Scaffold templates for new project files
  |   |   |__ author.ini          # author.ini template
@@ -118,6 +119,7 @@
  |__ index.html                  # Static project landing page
  |__ local.mkstd.cmake           # Compile-standard module (untracked, created manually)
  |__ mkfile.sh                   # C/C++ header/source pair scaffolding script
+ |__ rebuild-index-cache.sh      # clangd index cache rebuild script
  |__ runcmp.sh                   # Build and test driver script
 ```
 

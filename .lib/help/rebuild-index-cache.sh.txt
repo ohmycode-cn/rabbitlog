@@ -1,0 +1,13 @@
+Usage: bash rebuild-index-cache.sh [flag]
+
+Flags            Options                  Details
+--dis-ansi       -                        Disable all ANSI colors and print plain text
+                                          - Must be the first parameter
+--help           -                        Show this help document
+
+Example: bash rebuild-index-cache.sh
+         bash rebuild-index-cache.sh --dis-ansi
+
+Note   : removes the project cache .cache/clangd and the user cache
+         ~/.cache/clangd, then stops running clangd processes so the editor
+         restarts the language server with a clean index
