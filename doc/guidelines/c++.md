@@ -7,7 +7,23 @@ License: GPL 3.0
 Formatting is enforced by the repository `.clang-format`; the rules below
 describe the conventions beyond mechanical formatting.
 
+## Table of Contents
+
+1. [Naming Conventions](#1-naming-conventions)
+2. [Types and Constants](#2-types-and-constants)
+3. [Classes and Structs](#3-classes-and-structs)
+4. [Functions and Methods](#4-functions-and-methods)
+5. [File Header](#5-file-header)
+6. [Headers](#6-headers)
+7. [Source Files](#7-source-files)
+8. [Formatting](#8-formatting)
+9. [Modern C++ Usage](#9-modern-c-usage)
+10. [Unit Test Conventions](#10-unit-test-conventions)
+11. [Comments and Documentation](#11-comments-and-documentation)
+12. [Known Deviations in Current Code](#known-deviations-in-current-code)
+
 ---
+
 
 ## 1. Naming Conventions
 
@@ -15,20 +31,36 @@ describe the conventions beyond mechanical formatting.
 |---------|---------|---------|
 | Namespace | lowercase, short segments | `rbb::colorstd`, `rbb::format`, `rbb::test::lib` |
 | Class / Struct | `PascalCase` | `ColorParams`, `FormatJson`, `FormatXML` |
+| Enum class | `PascalCase` | `FormatStyles`, `Ttype` |
+| Enumerator | `UPPER_SNAKE_CASE` | `SINGLE_LINE_STYLE`, `OLHY_PRINT` |
 | Function / Method | `lowerCamelCase` | `build()`, `colorString()`, `timeString()`, `colorstdTestMain()` |
 | Parameter / Local variable | `lower_snake_case` | `params`, `target`, `bold_font`, `msgstr` |
 | Private data member | `lower_snake_case` (no prefix) | `reset`, `dark`, `red` |
 | Internal constant | `UPPER_SNAKE_CASE` | `LOG_WRITE_FILE_PATH`, `SPACE_04` |
+| Global read-only object | `UPPER_SNAKE_CASE` | `STATUS_CODE`, `MP` |
 | Project type alias | lowercase abbreviation | `str`, `stv`, `i32`, `u32`, `smp` |
+| Test shorthand alias | single uppercase letter | `S`, `T` |
 | Header guard | `RBB_<NAME>_HPP` | `RBB_COLORSTD_HPP` |
 | Macro | `UPPER_SNAKE_CASE` | `UNIT_TEST_MODE` |
 
 - Use project aliases from `rbb_logtype.hpp` inside project code:
   `stv` = `std::string_view`, `str` = `std::string`, `i32` = `int`,
   `u32` = `unsigned int`, `smp` = `std::unordered_map<str, str>`.
+- `std::string` construction from `std::string_view` is `explicit`; convert
+  explicitly with `str{...}` when populating or looking up `smp`, for
+  example `{str{k::COLON}, str{v::COLON}}` and
+  `map->at(str{key::LEFT_SQUARE_BRACKET})`.
 - Namespace leaf abbreviations observed in the codebase: `cfg` (config),
   `k` (keys), `v` (values), `o` (output constants), `ife` (test interface),
-  `lib` (test library).
+  `lib` (test library), `alias` (shared test aliases), `smps` (string maps).
+- Local namespace aliases are short lowercase names bound inside a function
+  (`namespace key = rbb::wordstd::k;`, `namespace l = rbb::test::ife::lim;`).
+- Shared test shorthand aliases (`S` for status codes, `T` for the test
+  mode type) live only in `test/rbb/inc/rbb_test_alias.hpp` inside
+  `rbb::test::alias`. Test headers and sources import them with `using`
+  declarations; do not redeclare them in individual headers, because
+  duplicate `const auto` definitions in one namespace are conflicting
+  declarations.
 - Function and method names use `lowerCamelCase`: a single-word name is all
   lowercase (`build()`, `format()`), and a multi-word name starts lowercase
   with each subsequent word capitalized (`colorString()`, `timeString()`).
@@ -69,6 +101,26 @@ namespace rbb::wordstd::cfg::k
 - Trailing comments aligned per group are permitted when they clarify a value.
 - Prefer `inline constexpr` over macros for constants.
 
+### Status Codes
+
+Test and interface helpers use named status fields rather than magic numbers:
+
+```cpp
+struct StatusCode
+{
+    int ok{0};
+    int no{1};
+};
+const struct StatusCode STATUS_CODE;
+```
+
+- `ok` (0) means success; `no` (1) means failure.
+- In test/interface code use `S.ok` and `S.no`, where `S` is the alias
+  declared in `rbb_test_alias.hpp`.
+- Header-defined shared alias objects use
+  `inline const auto S = rbb::test::lib::STATUS_CODE;` (an `inline` variable,
+  not a separate `const` definition in every header that includes it).
+
 ### Aggregate Parameter Structs
 
 Use plain `struct` types with default member initializers for option bundles:
@@ -106,7 +158,7 @@ class Color
     ~Color() = default;
 
   public:
-    auto build(const ColorParams params = {}) -> bool;
+    auto build(const ColorParams &params = {}) -> bool;
 
   public:
     auto dString(const str &target) -> str;
@@ -129,6 +181,9 @@ class Format
 
 - Name concrete implementations by suffixing the base name
   (`FormatJson`, `FormatText`, `FormatXML`).
+- Process-wide singleton interfaces declare constructors/destructors private,
+  delete copy operations, and expose a static accessor such as
+  `static auto get() -> Interface &` (see `rbb::test::ife::Interface`).
 - Use short inline constructors or member initialization where appropriate;
   keep invariants in the constructor body when validation is required.
 
@@ -141,7 +196,7 @@ All declarations and definitions use the trailing return type form:
 ```cpp
 auto timeString() -> str;
 
-auto Color::build(const ColorParams params) -> bool
+auto Color::build(const ColorParams &params) -> bool
 {
     return true;
 }
@@ -149,6 +204,8 @@ auto Color::build(const ColorParams params) -> bool
 
 - `void` is written explicitly: `auto output(const str &line) -> void = 0;`.
 - Use `auto` for locals whose type is evident from the initializer.
+- `main()` keeps the conventional `int main()` signature; other project
+  functions use trailing return types.
 
 ### Parameter Passing
 
@@ -162,14 +219,19 @@ auto Color::build(const ColorParams params) -> bool
 ### Body Style
 
 - Function definitions use Allman braces on the next line.
-- Single-statement `if`/`for` bodies may omit braces only when kept on one
-  line; multi-statement bodies always use a braced block.
+- Single-statement `if`/`for`/`else` bodies may omit braces, with the body
+  statement on the following line; multi-statement bodies always use a braced
+  block. The formatter never collapses an `if`/`for` statement onto one line
+  (`AllowShortIfStatementsOnASingleLine: Never`, `AllowShortLoopsOnASingleLine: false`).
 - Prefer Yoda-style comparisons for constants and null checks:
 
 ```cpp
-if (nullptr == params.func || nullptr == params.flag || 1 == *params.flag)
-    return 1;
+if (nullptr == params.func || nullptr == params.flag || S.no == *params.flag)
+    return S.no;
 ```
+
+- `switch` case labels align with the `switch` statement
+  (`IndentCaseLabels: false`), and each non-final case ends with `break;`.
 
 - Loop counters and indices use a project integer alias with brace
   initialization:
@@ -180,8 +242,9 @@ for (i32 i{0}; i < SIZE; i++)
 ```
 
 - Use `nullptr` (not `0` or `NULL`) for pointer comparisons.
-- Return `0` for success and non-zero (`1`) for failure in status-returning
-  test/interface helpers; boolean-returning APIs return `true` on success.
+- Status-returning test/interface helpers use the named status fields
+  `S.ok` (success, 0) and `S.no` (failure, 1) instead of numeric literals;
+  boolean-returning APIs return `true` on success.
 
 ## 5. File Header
 
@@ -206,6 +269,12 @@ Naming and layout:
 - Header path: `rbb/inc/rbb_<subject>.hpp`.
 - Test header path: `test/rbb/inc/rbb_test_<subject>.hpp` or
   `test/rbb/ife/inc/rbb_test_interface.hpp`.
+- Shared test types live in `test/rbb/inc/rbb_test_ttype.hpp`
+  (`Ttype`, `StatusCode`, `STATUS_CODE`); shared shorthand aliases `S`
+  and `T` live only in `test/rbb/inc/rbb_test_alias.hpp`.
+- Test headers that use `S`/`T` include `rbb_test_alias.hpp` and import
+  them with `using rbb::test::alias::S;` / `using rbb::test::alias::T;`;
+  do not repeat the definitions.
 - Start with both `#pragma once` and a conventional include guard:
 
 ```cpp
@@ -226,7 +295,12 @@ namespace rbb::colorstd
 - Include only what the declarations require.
 - Close every namespace with a `// namespace ...` comment.
 - Keep declarations in headers and definitions in the matching source file;
-  inline constants are the main exception.
+  `inline constexpr` / `inline const` variables and header-defined functions
+  are the exceptions.
+- Do not mark an out-of-line function definition `inline` when its
+  declaration is in a header; `inline` is only for definitions intended to
+  be visible in every translation unit (this otherwise suppresses emission of
+  the symbol and causes link errors).
 
 ## 7. Source Files
 
@@ -235,29 +309,53 @@ Naming and layout:
 - Source path: `rbb/src/rbb_<subject>.cpp`.
 - Test source path: `test/rbb/src/rbb_test_<subject>.cpp` or
   `test/rbb/ife/src/rbb_test_interface.cpp`.
-- Include the matching header first, then other project headers, then
-  standard library headers (and `<gtest/gtest.h>` in test files):
+
+### Include Order
+
+Include order follows the RUAC C/C++ style guide and applies uniformly to
+all C/C++ files (`.h`, `.hpp`, `.cpp`, `.c`, etc.). Group headers top to
+bottom as follows:
+
+1. **Group 1: Custom headers** (`"..."`).
+2. **Group 2: Standard library headers** (`<...>`).
+3. **Group 3: Macro-conditional headers** (`#ifdef` / `#if` ... `#endif`
+   blocks), placed last. Include guards (`#ifndef` / `#define` / `#endif`)
+   are not macro-conditional headers and do not belong to Group 3.
+
+- Within each group, sort headers in Aa~Zz order: case-insensitive
+  alphabetical order; when letters are equal, uppercase comes before
+  lowercase (`A, a, B, b, C, c ... Z, z`).
+- Each branch inside a macro-conditional block still follows custom headers
+  first, then standard library headers, with each group sorted Aa~Zz.
+- In platform-detection macros, Linux is the positive `#if` branch; other
+  platforms (Windows, etc.) go in `#else` / `#elif` branches.
+- `#include` sorting is not automatic (`SortIncludes: false`); maintain this
+  order manually.
+- Every source file includes its matching header; it takes its place in
+  Group 1 according to the same Aa~Zz order.
 
 ```cpp
-#include "rbb_test_interface.hpp"
-#include "rbb_test_colorstd.hpp"
+// 1. Custom headers (Aa~Zz)
+#include "bar.hpp"
+#include "foo.h"
 
-#include <chrono>
-#include <format>
+// 2. Standard library headers (Aa~Zz)
+#include <algorithm>
+#include <vector>
 
-namespace rbb::timestd
-{
-    auto timeString() -> str
-    {
-        // implementation
-    }
-} // namespace rbb::timestd
+// 3. Macro-conditional headers (Linux as positive branch)
+#ifdef __linux__
+    #include "linux_utils.h"
+    #include <unistd.h>
+#else
+    #include "win_utils.h"
+    #include <windows.h>
+#endif
 ```
 
-- Conditional test-mode code uses `#ifdef UNIT_TEST_MODE` and includes test
-  headers inside the guarded block when appropriate.
-- `include` sorting is not automatic (`SortIncludes: false`); preserve
-  logical grouping.
+- Conditional test-mode code uses `#ifdef UNIT_TEST_MODE`; when test headers
+  are only needed in test mode, place the guarded include block last as
+  Group 3.
 - Define each function in the namespace matching its declaration and include
   the closing namespace comment.
 
@@ -276,8 +374,10 @@ The repository `.clang-format` is authoritative; key rules:
 - No spaces inside parentheses, angle brackets, or square brackets; spaces
   inside braced initializer lists (`{"0", "30"}`) as produced by
   `SpacesInContainerLiterals: true`.
-- Short statements stay on one line only for single-statement control bodies;
-  named functions never collapse to one line.
+- Named functions never collapse to one line, and short `if`/`for`
+  statements are never kept on a single line
+  (`AllowShortIfStatementsOnASingleLine: Never`); unbraced single-statement
+  bodies place the body on the following line.
 - Keep at most one consecutive blank line.
 
 ## 9. Modern C++ Usage
@@ -292,15 +392,32 @@ The repository `.clang-format` is authoritative; key rules:
   `auto t{&params};`, `i32 SIZE{9};`, `ColorParams params{};`.
 - Use `using` declarations for local aliases:
   `using r = rbb::colorstd::Color;`.
-- Use `const` and `constexpr` aggressively; `inline constexpr` avoids
-  out-of-line definitions for header constants.
+- Use `const` and `constexpr` aggressively; `inline constexpr` /
+  `inline const` avoids out-of-line definitions for header constants.
+- Compose formatted text with `std::stringstream` and return `buf.str()`;
+  bind reused tokens and fields to short brace-initialized locals before
+  chaining `<<` operators (`auto map{&params.token};`,
+  `auto sp1{oth::SPACE_01};`).
 
 ## 10. Unit Test Conventions
 
 - GoogleTest/GoogleMock are vendored under `test/rbb/api/googletest`; only
   framework sources are compiled in `UNIT_TEST_MODE`.
 - Test code lives in namespace `rbb::test::lib` (and the interface in
-  `rbb::test::ife`).
+  `rbb::test::ife`, with dispatch helpers in `rbb::test::ife::lim`).
+- Shared test shorthand aliases are centralized in
+  `test/rbb/inc/rbb_test_alias.hpp` under `rbb::test::alias` (`S` for
+  `StatusCode` values, `T` for `Ttype`) and imported with `using`
+  declarations in `rbb::test::lib` / `rbb::test::ife`; define each shared
+  alias only once.
+- Test mode enums (`Ttype`: `OLHY_PRINT`, `OLHY_GTEST`, `BOTH_PRINT`) and
+  status codes (`StatusCode`: `ok` = 0 success, `no` = 1 failure) are
+  declared in `test/rbb/inc/rbb_test_ttype.hpp`.
+- Test entry points take `const T mode`, return a status code, and are
+  dispatched by `rbb::test::ife::Interface::main()`; propagate failure through
+  the status `flag` so an earlier failed step is not lost.
+- Use named status fields `S.ok` / `S.no` rather than `0` / `1` literals in
+  test code.
 - File-local test helpers and `TEST(...)` cases are placed in an anonymous
   namespace:
 
@@ -334,9 +451,41 @@ namespace rbb::test::lib
 - Comments and identifiers are written in professional computer-science
   English.
 - Use `//` for implementation notes and trailing annotations; reserve
-  `/** ... **/` for the file header.
+  `/** ... */` blocks for the file header and Doxygen-style annotations such
+  as function comments.
 - Document non-obvious invariants and ownership/lifetime expectations next to
   the declaration they constrain.
+
+### Function Annotations
+
+Function comments follow the RUAC C/C++ style guide:
+
+- Comments must accurately describe the actual code.
+- If a component has only a header file, every member function declared in
+  the class must be annotated.
+- If a header file and a source file both exist, member functions declared in
+  the header need not be annotated; place the annotations in the matching
+  source file.
+- Use a Doxygen block with `@brief`, `@param`, `@return`, and
+  `@details`.
+- `@details` is required when the function uses delegation or a relatively
+  complex implementation; it is optional otherwise.
+- Attach the comment block directly above the documented function
+  declaration or definition.
+
+```cpp
+/**
+ * @brief
+ *
+ * @param
+ *
+ * @return
+ *
+ * @details
+ *
+ */
+auto example(type param) -> type;
+```
 - Keep test markers such as `// Here Write Google Test Source Code.` and
   `// Here Call Google Test TODO` intact unless the workflow changes.
 
@@ -351,4 +500,7 @@ new code; they may be normalized later:
 |----------|-----------|----------------|
 | `rbb_colorstd.cpp` | Local constants `SIZE`, `LIST`, `CHAR`, `ANSI`, `FONT` use uppercase | `size`, `list`, `ch`, `ansi`, `font` |
 | `rbb_colorstd.hpp` | `build(const ColorParams params = {})` passes a struct by value | `const ColorParams &params = {}` when no copy is needed |
-| `rbb_format_json.cpp` | Project header included after `rbb_logtype.hpp` | Match header first |
+| `rbb/inc/rbb_strmap.hpp` | Namespace `rbb::smps` closes without a `// namespace rbb::smps` comment | Add the closing namespace comment |
+| `rbb/src/main.cpp` | Local helper `static int runc()` does not use a trailing return type | `static auto runc() -> int` |
+| `test/rbb/src/rbb_test_colorstd.cpp` | Uses `std::string` directly instead of the project alias | Include `rbb_logtype.hpp` and use `str` |
+| Several existing files (`rbb_format_text.cpp`, `rbb_test_format_text.cpp`, `rbb_test_colorstd.cpp`, `rbb_strmap.cpp`, `rbb_test_interface.cpp`, `main.cpp`) | Include group order and/or intra-group Aa~Zz sorting not yet updated | Apply the Include Order rules above |

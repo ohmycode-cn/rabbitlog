@@ -13,10 +13,17 @@
 namespace rbb::format
 {
 
+    enum class FormatStyles
+    {
+        DEFAULT_STYLE = 0,
+        SINGLE_LINE_STYLE
+    };
+
     struct FormatParams
     {
+        FormatStyles style{FormatStyles::DEFAULT_STYLE};
         stv time;
-        stv level;
+        str level;
         stv message;
         smp token;
         stv file;

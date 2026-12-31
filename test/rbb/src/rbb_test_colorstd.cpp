@@ -6,6 +6,7 @@
  **/
 #include "rbb_test_colorstd.hpp"
 #include "rbb_colorstd.hpp"
+#include "rbb_test_ttype.hpp"
 #include <print>
 #include <string>
 #include <syncstream>
@@ -31,6 +32,16 @@ namespace rbb::test::lib
                 "This is test String 8\n"};
         };
 
+        /**
+         * @brief Prints colorized sample strings for several Color option sets.
+         *
+         * @return None.
+         *
+         * @details Builds a Color instance repeatedly with combinations of
+         * highlight, compatible, and bold_font settings, appends colored sample
+         * strings for each combination to a stream, and writes the stream to
+         * standard output.
+         */
         auto fmtPrintColorstdString() -> void
         {
             const char next{'\n'};
@@ -138,6 +149,14 @@ namespace rbb::test::lib
         }
 
         // Here Write Google Test Source Code.
+        /**
+         * @brief Verifies that default color options disable highlighting.
+         *
+         * @return None.
+         *
+         * @details Builds a Color with default parameters and checks that every
+         * color wrapper returns the input text unchanged.
+         */
         TEST(ColorBuildTest, DefaultsDisableHighlight)
         {
             using r = rbb::colorstd::Color;
@@ -153,6 +172,16 @@ namespace rbb::test::lib
             EXPECT_EQ(t.wString("x"), "x");
         }
 
+        /**
+         * @brief Verifies ANSI color sequences with highlighting enabled and
+         * bold disabled.
+         *
+         * @return None.
+         *
+         * @details Builds a Color with highlight enabled, compatible disabled,
+         * and bold_font disabled, then checks all color wrappers against the
+         * non-bold ANSI escape sequences.
+         */
         TEST(ColorBuildTest, HighlightWithoutBold)
         {
             using r = rbb::colorstd::Color;
@@ -168,6 +197,16 @@ namespace rbb::test::lib
             EXPECT_EQ(t.wString("t"), "\x1b[0;37mt\x1b[0;0m");
         }
 
+        /**
+         * @brief Verifies ANSI color sequences with highlighting and bold
+         * enabled.
+         *
+         * @return None.
+         *
+         * @details Builds a Color with highlight enabled, compatible disabled,
+         * and bold_font enabled, then checks all color wrappers against the
+         * bold ANSI escape sequences.
+         */
         TEST(ColorBuildTest, HighlightWithBold)
         {
             using r = rbb::colorstd::Color;
@@ -183,6 +222,15 @@ namespace rbb::test::lib
             EXPECT_EQ(t.wString("t"), "\x1b[1;37mt\x1b[1;0m");
         }
 
+        /**
+         * @brief Verifies that compatible mode uses the same escape byte.
+         *
+         * @return None.
+         *
+         * @details Builds a Color with highlight enabled, compatible enabled,
+         * and bold_font disabled, then checks the red wrapper's escape
+         * sequence.
+         */
         TEST(ColorBuildTest, CompatibleUsesSameEscapeByte)
         {
             using r = rbb::colorstd::Color;
@@ -191,6 +239,15 @@ namespace rbb::test::lib
             EXPECT_EQ(t.rString("t"), "\x1b[0;31mt\x1b[0;0m");
         }
 
+        /**
+         * @brief Verifies that disabled highlighting emits plain text.
+         *
+         * @return None.
+         *
+         * @details Builds a Color with highlight disabled, compatible enabled,
+         * and bold_font enabled, then checks that every color wrapper returns
+         * the input text unchanged.
+         */
         TEST(ColorBuildTest, DisabledHighlightEmitsPlainText)
         {
             using r = rbb::colorstd::Color;
@@ -208,15 +265,29 @@ namespace rbb::test::lib
 
     } // namespace
 
-    auto colorstdTestMain(const int mode) -> int
+    /**
+     * @brief Runs the color standard print and/or GoogleTest entry points.
+     *
+     * @param mode Selected test mode controlling printing and GoogleTest
+     * execution.
+     *
+     * @return S.ok when only printing is selected; otherwise the result of
+     * RUN_ALL_TESTS().
+     *
+     * @details Calls fmtPrintColorstdString() when mode is OLHY_PRINT or
+     * BOTH_PRINT, returning S.ok for OLHY_PRINT. For OLHY_GTEST or
+     * BOTH_PRINT, initializes GoogleTest; other modes print an unknown-mode
+     * message. Returns the result of RUN_ALL_TESTS().
+     */
+    auto colorstdTestMain(const T mode) -> int
     {
-        if (0 == mode || 2 == mode)
+        if (T::OLHY_PRINT == mode || T::BOTH_PRINT == mode)
         {
             fmtPrintColorstdString();
-            if (2 != mode)
-                return 0;
+            if (T::BOTH_PRINT != mode)
+                return S.ok;
         }
-        if (1 == mode || 2 == mode)
+        if (T::OLHY_GTEST == mode || T::BOTH_PRINT == mode)
             testing::InitGoogleTest();
         else
             std::println("Unknown mode :(");

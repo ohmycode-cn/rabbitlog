@@ -10,12 +10,27 @@
 
 #include <print>
 
+/**
+ * @brief Prints the default main message.
+ *
+ * @return 0 on success.
+ *
+ * @details Writes "This is main" followed by a newline to standard output.
+ */
 static int runc()
 {
     std::println("This is main");
     return 0;
 }
 
+/**
+ * @brief Runs the program entry point.
+ *
+ * @return Status code returned by the selected entry path.
+ *
+ * @details In UNIT_TEST_MODE, prints the unit-test-mode notice and delegates
+ * to the test interface main function; otherwise delegates to runc().
+ */
 int main()
 {
 #ifdef UNIT_TEST_MODE

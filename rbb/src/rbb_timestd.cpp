@@ -11,6 +11,14 @@
 
 namespace rbb::timestd
 {
+    /**
+     * @brief Returns the current local time as a timestamp string.
+     *
+     * @return Local time formatted as YYYY-MM-DD-HH-MM-SS.
+     *
+     * @details Truncates the system clock to seconds, converts it to the
+     * current local time zone, and formats it with hyphens between fields.
+     */
     auto timeString() -> str
     {
         auto now = std::chrono::floor<std::chrono::seconds>(

@@ -103,6 +103,7 @@ All contributions must follow the per-language guides in [`doc/guidelines/`](doc
  |   |   |__ python              # Python tests
  |__ tmp                         # Test scratch output (content ignored)
  |__ .clang-format               # C++ code style format configuration
+ |__ .clangd                     # clangd compile database configuration
  |__ .gitignore                  # Git ignore rules
  |__ .project.ini                # Project metadata (license key for templates)
  |__ CMakeLists.txt              # Build definition (C++26, rbb glob, UNIT_TEST_MODE)

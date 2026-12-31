@@ -9,6 +9,16 @@
 
 namespace rbb::format
 {
+    /**
+     * @brief Formats a log entry as XML.
+     *
+     * @param params Format parameters; currently unused.
+     *
+     * @return Placeholder string "Tmp String".
+     *
+     * @details No XML serialization is implemented yet; the function returns
+     * a temporary string and ignores params.
+     */
     auto FormatXML::format(const FormatParams &params) -> str
     {
         return "Tmp String";
