@@ -23,6 +23,9 @@ Session state is stored in `submit.ini` using the following format:
 <content>};
 ```
 
+The file is local, gitignored state created per session; it is never committed
+to the repository.
+
 | Field | Description |
 |-------|-------------|
 | `[conversation profession]` | Agent role (e.g. `submit agent`) |
@@ -82,6 +85,6 @@ Place tests in the corresponding `test/` subdirectory. Run all tests before comm
 | `author.ini` | Commit author identity (authoritative) |
 | `agent/commit-rules.md` | Git commit and push rules |
 | `shared/agent/readme.md` | This document — workflow format |
-| `shared/agent/submit.ini` | Session block state |
+| `shared/agent/submit.ini` | Session block state (created per session, gitignored; never committed) |
 | `doc/guidelines/` | Per-language code style guidelines |
 | `doc/guidelines/zh_cn/` | Chinese translations of the guidelines |
