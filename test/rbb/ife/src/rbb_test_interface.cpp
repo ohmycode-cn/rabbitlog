@@ -13,6 +13,7 @@
 #include "rbb_test_format_json.hpp"
 #include "rbb_test_format_text.hpp"
 #include "rbb_test_format_xml.hpp"
+#include "rbb_test_output_file.hpp"
 #include "rbb_test_time.hpp"
 
 namespace rbb::test::ife::lim
@@ -81,13 +82,14 @@ namespace rbb::test::ife
     }
 
     /**
-     * @brief Runs the configured color, text, JSON, and XML format tests.
+     * @brief Runs the configured format and output sink tests.
      *
      * @return S.ok if all dispatched tests succeed; otherwise S.no.
      *
      * @details Executes colorstdTestMain, testFormatTextMain,
-     * testFormatJsonMain, and testFormatXmlMain in BOTH_PRINT mode through
-     * lim::runc(), sharing one failure flag so earlier failures are preserved.
+     * testFormatJsonMain, testFormatXmlMain, and testOutputFileMain in the
+     * configured mode through lim::runc(), sharing one failure flag so earlier
+     * failures are preserved.
      */
     auto Interface::main() -> int
     {
@@ -102,6 +104,7 @@ namespace rbb::test::ife
             flag = l::runc({.mode = mode, .func = m::testFormatTextMain, .flag = &flag});
             flag = l::runc({.mode = mode, .func = m::testFormatJsonMain, .flag = &flag});
             flag = l::runc({.mode = mode, .func = m::testFormatXmlMain, .flag = &flag});
+            flag = l::runc({.mode = mode, .func = m::testOutputFileMain, .flag = &flag});
         }
         auto endof_time{ENDOF_TIME};
         const double diff{DIFFS_TIME(endof_time, start_time)};
