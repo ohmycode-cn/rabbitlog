@@ -8,13 +8,18 @@
 #ifndef RBB_FORMAT_XML_HPP
 #define RBB_FORMAT_XML_HPP
 
-#include "rbb_logtype.hpp"
+#include <sstream>
 #include "rbb_format.hpp"
+#include "rbb_logtype.hpp"
 
 namespace rbb::format
 {
     class FormatXML : public Format
     {
+      private:
+        auto single_line_style(const FormatParams &params) -> std::stringstream;
+        auto default_style(const FormatParams &params) -> std::stringstream;
+
       public:
         auto format(const FormatParams &params) -> str override;
         ~FormatXML() override = default;
