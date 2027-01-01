@@ -4,11 +4,16 @@
  * E-Mail : ohcode@163.com
  * License: GPL3.0
  **/
+#include <stdio.h>
+#include <ctime> // IWYU pragma: keep it
 #include "rbb_test_alias.hpp"
 #include "rbb_test_ttype.hpp"
 #include "rbb_test_interface.hpp"
 #include "rbb_test_colorstd.hpp"
+#include "rbb_test_format_json.hpp"
 #include "rbb_test_format_text.hpp"
+#include "rbb_test_format_xml.hpp"
+#include "rbb_test_time.hpp"
 
 namespace rbb::test::ife::lim
 {
@@ -76,22 +81,31 @@ namespace rbb::test::ife
     }
 
     /**
-     * @brief Runs the configured color and text format tests.
+     * @brief Runs the configured color, text, JSON, and XML format tests.
      *
      * @return S.ok if all dispatched tests succeed; otherwise S.no.
      *
-     * @details Executes colorstdTestMain and testFormatTextMain in BOTH_PRINT
-     * mode through lim::runc(), sharing one failure flag so earlier failures
-     * are preserved.
+     * @details Executes colorstdTestMain, testFormatTextMain,
+     * testFormatJsonMain, and testFormatXmlMain in BOTH_PRINT mode through
+     * lim::runc(), sharing one failure flag so earlier failures are preserved.
      */
     auto Interface::main() -> int
     {
         namespace l = rbb::test::ife::lim;
         namespace m = rbb::test::lib;
 
+        auto mode{l::MP.only_gtest};
         int flag = S.ok;
-        flag = l::runc({.mode = l::MP.both_print, .func = m::colorstdTestMain, .flag = &flag});
-        flag = l::runc({.mode = l::MP.both_print, .func = m::testFormatTextMain, .flag = &flag});
+        auto start_time{START_TIME};
+        {
+            flag = l::runc({.mode = mode, .func = m::colorstdTestMain, .flag = &flag});
+            flag = l::runc({.mode = mode, .func = m::testFormatTextMain, .flag = &flag});
+            flag = l::runc({.mode = mode, .func = m::testFormatJsonMain, .flag = &flag});
+            flag = l::runc({.mode = mode, .func = m::testFormatXmlMain, .flag = &flag});
+        }
+        auto endof_time{ENDOF_TIME};
+        const double diff{DIFFS_TIME(endof_time, start_time)};
+        printf("Total execultion time difference: %.5f\n", diff);
         return flag;
     }
 } // namespace rbb::test::ife
