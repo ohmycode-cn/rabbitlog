@@ -10,7 +10,8 @@
 # File Introduction:
 # - A script used for compiling and testing.
 # - Two modes are supported: Mcmp (compile mode) and Mtest (test mode).
-# - Supported flags: --Mcmp, --Mtest, --static, --ioflog, --init, --rebuild, --std, --help, --dis-ansi.
+# - Supported flags: --Mcmp, --Mtest, --static, --ioflog, --init, --rebuild,
+#   --std, --windows, --win, --help, --dis-ansi.
 ###############################################################################
 
 ###############################################################################
@@ -103,6 +104,7 @@ __REBUILD__="${__FALSE__}"
 __CLEAN__="${__FALSE__}"
 __HELP_ON__="${__FALSE__}"
 __COMPILE_FLAG__="${__TRUE__}"
+__WINDOWS__="${__FALSE__}"
 
 # __ENDOF;
 ###############################################################################
@@ -181,6 +183,9 @@ function _init_() {
 #   --init <cmd>  - Run an initialization command (envr)
 #   --rebuild   - Skip configure and run the build stage only
 #   --std <cmd> - Build maintenance: clean (--clean-first), rmall (wipe build/)
+#   --windows, --win
+#               - Export CMAKE_GENERATOR=Ninja for a Windows Git Bash build
+#                 environment; requires ninja in PATH
 # Returns:
 #   0 on success, 1 on unknown parameter
 function _parser_() {
@@ -255,6 +260,11 @@ function _parser_() {
 				esac
 			done
 			;;
+		--windows | --win)
+			shift
+			fmt_info "Enable windows git bash env export"
+			__WINDOWS__="${__TRUE__}"
+			;;
 		*)
 			fmt_panic "Unknown parameter '${1}'"
 			__COMPILE_FLAG__="${__FALSE__}"
@@ -267,6 +277,25 @@ function _parser_() {
 	fmt_info "Compile mode: ${cmp_mode_}"
 	fmt_info "Static  link: ${__STATIC__}"
 	fmt_info "Log    track: ${__IOFLOG__}"
+	return 0
+}
+
+# Description: Export the Windows Git Bash CMake generator environment when
+#   Windows mode is enabled.
+# Args:
+#   None
+# Returns:
+#   0 when Windows mode is disabled or the environment is prepared; 1 when
+#   ninja is unavailable in PATH
+function _winset_() {
+	if [[ "${__WINDOWS__}" != "${__TRUE__}" ]]; then
+		return 0
+	fi
+	if ! command -v ninja >/dev/null 2>&1; then
+		fmt_panic "Ninja not found in PATH"
+		return 1
+	fi
+	export CMAKE_GENERATOR=Ninja
 	return 0
 }
 
@@ -331,6 +360,9 @@ function _main_() {
 	fi
 	if [[ "${__TRUE__}" == "${__HELP_ON__}" ]]; then
 		return 0
+	fi
+	if ! _winset_; then
+		return 1
 	fi
 	_cmpbin_
 }

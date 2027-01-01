@@ -15,6 +15,10 @@ Flags            Options                  Details
 --static         -                        Enable static linking
 --std            clean|rmall              Build maintenance. clean rebuilds with
                                           - --clean-first; rmall removes build/ entirely
+--windows        -                        Export CMAKE_GENERATOR=Ninja for a
+                                          - Windows Git Bash build environment;
+                                          - requires ninja in PATH
+--win            -                        Shorthand alias for --windows
 
 Example: bash runcmp.sh --Mcmp --static
 
