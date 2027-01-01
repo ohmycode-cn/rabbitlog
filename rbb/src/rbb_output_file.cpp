@@ -9,4 +9,4 @@
 
 namespace rbb::output
 {
-}
+} // namespace rbb::output

@@ -9,9 +9,16 @@
 #define RBB_OUTPUT_FILE_HPP
 
 #include "rbb_logtype.hpp"
+#include "rbb_output.hpp"
 
 namespace rbb::output
 {
-}
+    class OutputFile : public Output
+    {
+      public:
+        auto output(const str &line) -> void override;
+        ~OutputFile() override = default;
+    };
+} // namespace rbb::output
 
 #endif // RBB_OUTPUT_FILE_HPP
