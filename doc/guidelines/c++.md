@@ -439,8 +439,10 @@ namespace rbb::test::lib
 
 - Use `TEST(SuiteName, CaseName)` with PascalCase suite/case names and
   `EXPECT_*` assertions.
-- Test-only entry points are declared in `test/rbb/inc` headers and
-  dispatched from `rbb/src/main.cpp` under `#ifdef UNIT_TEST_MODE`.
+- Test-only entry points are declared in `test/rbb/ife/inc/rbb_test_interface.hpp`
+  and dispatched from `test/rbb/ife/src/rbb_test_interface.cpp` through
+  `rbb::test::ife::Interface::main()`; `rbb/src/main.cpp` only calls the
+  interface entry under `#ifdef UNIT_TEST_MODE`.
 - Run GoogleTest through `::testing::InitGoogleTest()` and
   `RUN_ALL_TESTS()`.
 - Test data should be deterministic; avoid relying on wall-clock values in
@@ -503,4 +505,4 @@ new code; they may be normalized later:
 | `rbb/inc/rbb_strmap.hpp` | Namespace `rbb::smps` closes without a `// namespace rbb::smps` comment | Add the closing namespace comment |
 | `rbb/src/main.cpp` | Local helper `static int runc()` does not use a trailing return type | `static auto runc() -> int` |
 | `test/rbb/src/rbb_test_colorstd.cpp` | Uses `std::string` directly instead of the project alias | Include `rbb_logtype.hpp` and use `str` |
-| Several existing files (`rbb_format_text.cpp`, `rbb_test_format_text.cpp`, `rbb_test_colorstd.cpp`, `rbb_strmap.cpp`, `rbb_test_interface.cpp`, `main.cpp`) | Include group order and/or intra-group Aa~Zz sorting not yet updated | Apply the Include Order rules above |
+| Several existing files (`rbb_format_text.cpp`, `rbb_test_format_text.cpp`, `rbb_test_colorstd.cpp`, `rbb_strmap.cpp`, `test/rbb/ife/src/rbb_test_interface.cpp`, `main.cpp`) | Include group order and/or intra-group Aa~Zz sorting not yet updated | Apply the Include Order rules above |
