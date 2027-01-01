@@ -105,7 +105,7 @@ namespace rbb::test::ife
         }
         auto endof_time{ENDOF_TIME};
         const double diff{DIFFS_TIME(endof_time, start_time)};
-        printf("Total execultion time difference: %.5f\n", diff);
+        printf("Total execution time difference: %.5f\n", diff);
         return flag;
     }
 } // namespace rbb::test::ife
