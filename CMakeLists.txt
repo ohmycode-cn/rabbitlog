@@ -51,8 +51,12 @@ if(UNIT_TEST_MODE)
 		"${GTEST_ROOT}/googlemock")
 endif()
 
+# Program entry point lives under test/ so the unit-test and normal
+# executables share the same main().
+set(RBB_ENTRY_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/test/main.cpp")
+
 if(RBB_SOURCES)
-	add_executable(rabbitlog ${RBB_SOURCES} ${RBB_HEADERS} ${TEST_SOURCES} ${TEST_HEADERS})
+	add_executable(rabbitlog ${RBB_SOURCES} ${RBB_HEADERS} ${RBB_ENTRY_SOURCE} ${TEST_SOURCES} ${TEST_HEADERS})
 	target_include_directories(rabbitlog PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/rbb/inc")
 	set_target_properties(rabbitlog PROPERTIES
 		RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/bin")
