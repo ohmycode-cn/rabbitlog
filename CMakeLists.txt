@@ -1,9 +1,12 @@
 cmake_minimum_required(VERSION 4.0.0)
-project(rabbitlog VERSION 0.0.1 LANGUAGES CXX)
+project(rabbitlog VERSION 0.0.1 LANGUAGES CXX C)
 include(${CMAKE_CURRENT_SOURCE_DIR}/local.mkstd.cmake)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_STANDARD 23)
+set(CMAKE_C_EXTENSIONS OFF)
 
 # Unit test mode: enabled by default (--Mtest); --Mcmp disables it via
 # -DUNIT_TEST_MODE=OFF. When enabled the UNIT_TEST_MODE macro is defined

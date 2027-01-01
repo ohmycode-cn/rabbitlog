@@ -4,14 +4,17 @@
  * E-Mail : ohcode@163.com
  * License: GPL3.0
  **/
+#include <stdio.h>
 #include <sstream>
 #include <print>
+// #include <ctime>
 #include "rbb_test_format_text.hpp"
 #include "rbb_format.hpp"
 #include "rbb_format_text.hpp"
 #include "rbb_test_ttype.hpp"
 #include "rbb_timestd.hpp"
 #include "rbb_strmap.hpp"
+#include "rbb_test_time.hpp"
 
 namespace rbb::test::lib
 {
@@ -33,6 +36,7 @@ namespace rbb::test::lib
             f::FormatText text;
             auto map{rbb::smps::token_map()};
 
+            auto start_time{START_TIME};
             std::stringstream buf;
             {
                 auto style = f::FormatStyles::DEFAULT_STYLE;
@@ -160,7 +164,10 @@ namespace rbb::test::lib
                 });
                 buf << var;
             }
+            auto endof_time{ENDOF_TIME};
+            const double diff{DIFFS_TIME(endof_time, start_time)};
             std::println("{}", buf.str());
+            printf("(DIFFS TIME): %.5f\n", diff);
         }
     } // namespace
 
