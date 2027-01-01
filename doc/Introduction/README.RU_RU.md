@@ -13,20 +13,20 @@
   <a href="../../README.md">English</a> | <a href="README.ZH_CN.md">中文</a> | <a href="README.RU_RU.md">Русский</a>
 </p>
 
-**rabbitlog** нацелена на обеспечение высокопроизводительного и высоконагруженного журналирования для современных приложений на C++. Этот репозиторий представляет собой полностью переписанную с нуля кодовую базу архивного проекта [rabbitlog-old](https://github.com/ohmycode-cn/rabbitlog-old).
+**rabbitlog** нацелена на обеспечение высокопроизводительного и высококонкурентного журналирования для современных приложений на C++. Этот репозиторий представляет собой полностью переписанную с нуля кодовую базу архивного проекта [rabbitlog-old](https://github.com/ohmycode-cn/rabbitlog-old).
 
 Проект всё ещё находится на ранней стадии. Разработка в настоящее время приостановлена; её возобновление запланировано на 2027 год.
 
 ## 📐 Руководства по стилю кода
 
-Все вклады должны соответствовать руководствам для соответствующих языков, расположенным в [`doc/guidelines/`](doc/guidelines/):
+Все вклады должны соответствовать руководствам для соответствующих языков, расположенным в [`../guidelines/`](../guidelines/):
 
 | Язык | Руководство | Китайская версия |
 |------|--------------|------------------|
-| C++ | [c++.md](doc/guidelines/c++.md) | [c++.md](doc/guidelines/zh_cn/c++.md) |
-| Python 3 | [py3.md](doc/guidelines/py3.md) | [py3.md](doc/guidelines/zh_cn/py3.md) |
-| Bash | [bash.md](doc/guidelines/bash.md) | [bash.md](doc/guidelines/zh_cn/bash.md) |
-| Go | [go.md](doc/guidelines/go.md) | [go.md](doc/guidelines/zh_cn/go.md) |
+| C++ | [c++.md](../guidelines/c++.md) | [c++.md](../guidelines/zh_cn/c++.md) |
+| Python 3 | [py3.md](../guidelines/py3.md) | [py3.md](../guidelines/zh_cn/py3.md) |
+| Bash | [bash.md](../guidelines/bash.md) | [bash.md](../guidelines/zh_cn/bash.md) |
+| Go | [go.md](../guidelines/go.md) | [go.md](../guidelines/zh_cn/go.md) |
 
 - Код и комментарии пишутся на профессиональном английском языке в области компьютерных наук.
 - Перед редактированием кода на определённом языке ознакомьтесь с соответствующим руководством и выполните требования к форматированию, линтингу и тестированию, которые оно предписывает.
@@ -40,10 +40,12 @@
  |   |__ c23.ini                 # C23 test header/source templates
  |   |__ cxx.ini                 # Header/source templates and scaffold spec
  |   |__ env.ini                 # Required dir/file index checked by --init envr
+ |__ .github                     # GitHub repository configuration
+ |   |__ workflows               # GitHub Actions workflows
+ |   |   |__ static.yml          # Static site deployment workflow
  |__ .lib                        # Script resource library
  |   |__ help                    # Per-script help documents
  |   |   |__ mkfile.sh.txt       # Help text for mkfile.sh
- |   |   |__ rebuild-index-cache.sh.txt # Help text for rebuild-index-cache.sh
  |   |   |__ runcmp.sh.txt       # Help text for runcmp.sh
  |   |__ template                # Scaffold templates for new project files
  |   |   |__ author.ini          # author.ini template
@@ -81,7 +83,7 @@
  |__ shared                      # Agent session workflow
  |   |__ agent                   # Workflow format definition
  |   |   |__ readme.md           # Workflow rules and session block format
- |   |   |__ submit.ini          # Session block state (local, gitignored)
+ |   |   |__ submit.ini          # Session block state (created per session, gitignored)
  |__ srs                         # Shared resource scripts (multi-language)
  |   |__ __init__.py             # Python package marker
  |   |__ readme.md               # Overview (placeholder)
@@ -119,7 +121,6 @@
  |__ index.html                  # Static project landing page
  |__ local.mkstd.cmake           # Compile-standard module (untracked, created manually)
  |__ mkfile.sh                   # C/C++ header/source pair scaffolding script
- |__ rebuild-index-cache.sh      # clangd index cache rebuild script
  |__ runcmp.sh                   # Build and test driver script
 ```
 

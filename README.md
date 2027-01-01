@@ -40,10 +40,12 @@ All contributions must follow the per-language guides in [`doc/guidelines/`](doc
  |   |__ c23.ini                 # C23 test header/source templates
  |   |__ cxx.ini                 # Header/source templates and scaffold spec
  |   |__ env.ini                 # Required dir/file index checked by --init envr
+ |__ .github                     # GitHub repository configuration
+ |   |__ workflows               # GitHub Actions workflows
+ |   |   |__ static.yml          # Static site deployment workflow
  |__ .lib                        # Script resource library
  |   |__ help                    # Per-script help documents
  |   |   |__ mkfile.sh.txt       # Help text for mkfile.sh
- |   |   |__ rebuild-index-cache.sh.txt # Help text for rebuild-index-cache.sh
  |   |   |__ runcmp.sh.txt       # Help text for runcmp.sh
  |   |__ template                # Scaffold templates for new project files
  |   |   |__ author.ini          # author.ini template
@@ -81,7 +83,7 @@ All contributions must follow the per-language guides in [`doc/guidelines/`](doc
  |__ shared                      # Agent session workflow
  |   |__ agent                   # Workflow format definition
  |   |   |__ readme.md           # Workflow rules and session block format
- |   |   |__ submit.ini          # Session block state (local, gitignored)
+ |   |   |__ submit.ini          # Session block state (created per session, gitignored)
  |__ srs                         # Shared resource scripts (multi-language)
  |   |__ __init__.py             # Python package marker
  |   |__ readme.md               # Overview (placeholder)
@@ -119,7 +121,6 @@ All contributions must follow the per-language guides in [`doc/guidelines/`](doc
  |__ index.html                  # Static project landing page
  |__ local.mkstd.cmake           # Compile-standard module (untracked, created manually)
  |__ mkfile.sh                   # C/C++ header/source pair scaffolding script
- |__ rebuild-index-cache.sh      # clangd index cache rebuild script
  |__ runcmp.sh                   # Build and test driver script
 ```
 

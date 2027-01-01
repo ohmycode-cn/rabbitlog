@@ -19,14 +19,14 @@
 
 ## 📐 代码风格规范
 
-所有贡献都必须遵循 [`doc/guidelines/`](doc/guidelines/) 中的各语言规范：
+所有贡献都必须遵循 [`../guidelines/`](../guidelines/) 中的各语言规范：
 
 | 语言 | 规范 | 中文版 |
 |------|------|--------|
-| C++ | [c++.md](doc/guidelines/c++.md) | [c++.md](doc/guidelines/zh_cn/c++.md) |
-| Python 3 | [py3.md](doc/guidelines/py3.md) | [py3.md](doc/guidelines/zh_cn/py3.md) |
-| Bash | [bash.md](doc/guidelines/bash.md) | [bash.md](doc/guidelines/zh_cn/bash.md) |
-| Go | [go.md](doc/guidelines/go.md) | [go.md](doc/guidelines/zh_cn/go.md) |
+| C++ | [c++.md](../guidelines/c++.md) | [c++.md](../guidelines/zh_cn/c++.md) |
+| Python 3 | [py3.md](../guidelines/py3.md) | [py3.md](../guidelines/zh_cn/py3.md) |
+| Bash | [bash.md](../guidelines/bash.md) | [bash.md](../guidelines/zh_cn/bash.md) |
+| Go | [go.md](../guidelines/go.md) | [go.md](../guidelines/zh_cn/go.md) |
 
 - 代码与注释使用专业的计算机科学英语编写。
 - 在编辑某种语言的代码前，请先阅读对应规范，并在提交前运行该规范要求的格式化、静态检查与测试。
@@ -40,10 +40,12 @@
  |   |__ c23.ini                 # C23 test header/source templates
  |   |__ cxx.ini                 # Header/source templates and scaffold spec
  |   |__ env.ini                 # Required dir/file index checked by --init envr
+ |__ .github                     # GitHub repository configuration
+ |   |__ workflows               # GitHub Actions workflows
+ |   |   |__ static.yml          # Static site deployment workflow
  |__ .lib                        # Script resource library
  |   |__ help                    # Per-script help documents
  |   |   |__ mkfile.sh.txt       # Help text for mkfile.sh
- |   |   |__ rebuild-index-cache.sh.txt # Help text for rebuild-index-cache.sh
  |   |   |__ runcmp.sh.txt       # Help text for runcmp.sh
  |   |__ template                # Scaffold templates for new project files
  |   |   |__ author.ini          # author.ini template
@@ -81,7 +83,7 @@
  |__ shared                      # Agent session workflow
  |   |__ agent                   # Workflow format definition
  |   |   |__ readme.md           # Workflow rules and session block format
- |   |   |__ submit.ini          # Session block state (local, gitignored)
+ |   |   |__ submit.ini          # Session block state (created per session, gitignored)
  |__ srs                         # Shared resource scripts (multi-language)
  |   |__ __init__.py             # Python package marker
  |   |__ readme.md               # Overview (placeholder)
@@ -119,7 +121,6 @@
  |__ index.html                  # Static project landing page
  |__ local.mkstd.cmake           # Compile-standard module (untracked, created manually)
  |__ mkfile.sh                   # C/C++ header/source pair scaffolding script
- |__ rebuild-index-cache.sh      # clangd index cache rebuild script
  |__ runcmp.sh                   # Build and test driver script
 ```
 
