@@ -1,0 +1,31 @@
+# Enforce Unix LF line endings for all text files in the repository.
+# This ensures pushed content always uses LF regardless of platform.
+
+* text=auto eol=lf
+
+# Explicitly declare text files
+*.sh    text eol=lf
+*.ps1   text eol=lf
+*.py    text eol=lf
+*.go    text eol=lf
+*.md    text eol=lf
+*.txt   text eol=lf
+*.ini   text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+*.json  text eol=lf
+*.cmake text eol=lf
+*.c     text eol=lf
+*.h     text eol=lf
+*.cpp   text eol=lf
+*.hpp   text eol=lf
+
+# Declare binary files that should never be modified
+*.png   binary
+*.jpg   binary
+*.gif   binary
+*.ico   binary
+*.pdf   binary
+*.zip   binary
+*.gz    binary
+*.tar   binary
