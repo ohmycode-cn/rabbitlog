@@ -86,5 +86,6 @@ Place tests in the corresponding `test/` subdirectory. Run all tests before comm
 | `agent/commit-rules.md` | Git commit and push rules |
 | `shared/agent/readme.md` | This document — workflow format |
 | `shared/agent/submit.ini` | Session block state (created per session, gitignored; never committed) |
+| `shared/agent/task.md` | Agent handoff notes (local, gitignored; never committed) |
 | `doc/guidelines/` | Per-language code style guidelines |
 | `doc/guidelines/zh_cn/` | Chinese translations of the guidelines |
