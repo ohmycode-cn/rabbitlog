@@ -95,7 +95,7 @@ tmp/**
 # __START:
 # FILE: NORMAL
 bin/*
-!bin/
+!bin/.gitkeep
 
 # author information file
 /author.ini
