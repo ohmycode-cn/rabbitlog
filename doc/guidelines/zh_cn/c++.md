@@ -421,7 +421,7 @@ namespace rbb::test::lib
   `EXPECT_*` 断言。
 - 仅测试使用的入口在 `test/rbb/ife/inc/rbb_test_interface.hpp` 中声明，并通过
   `test/rbb/ife/src/rbb_test_interface.cpp` 中的
-  `rbb::test::ife::Interface::main()` 分发；`rbb/src/main.cpp` 仅在
+  `rbb::test::ife::Interface::main()` 分发；`test/main.cpp` 仅在
   `#ifdef UNIT_TEST_MODE` 下调用该接口入口。
 - 通过 `::testing::InitGoogleTest()` 和 `RUN_ALL_TESTS()` 运行 GoogleTest。
 - 测试数据应保持确定性；除格式检查外，避免在断言中依赖墙上时钟值。
@@ -474,6 +474,6 @@ auto example(type param) -> type;
 | `rbb_colorstd.cpp` | 局部常量 `SIZE`、`LIST`、`CHAR`、`ANSI`、`FONT` 使用大写 | `size`、`list`、`ch`、`ansi`、`font` |
 | `rbb_colorstd.hpp` | `build(const ColorParams params = {})` 按值传递结构体 | 不需要拷贝时使用 `const ColorParams &params = {}` |
 | `rbb/inc/rbb_strmap.hpp` | 命名空间 `rbb::smps` 结束时缺少 `// namespace rbb::smps` 注释 | 补充结束命名空间注释 |
-| `rbb/src/main.cpp` | 局部辅助函数 `static int runc()` 未使用尾置返回类型 | `static auto runc() -> int` |
+| `test/main.cpp` | 局部辅助函数 `static int runc()` 未使用尾置返回类型 | `static auto runc() -> int` |
 | `test/rbb/src/rbb_test_colorstd.cpp` | 直接使用 `std::string` 而不是项目别名 | 包含 `rbb_logtype.hpp` 并使用 `str` |
-| 多个现有文件（`rbb_format_text.cpp`、`rbb_test_format_text.cpp`、`rbb_test_colorstd.cpp`、`rbb_strmap.cpp`、`test/rbb/ife/src/rbb_test_interface.cpp`、`main.cpp`） | 尚未按包含顺序规则调整分组顺序和/或组内 Aa~Zz 排序 | 按上方“头文件包含顺序”规则调整 |
+| 多个现有文件（`rbb_format_text.cpp`、`rbb_test_format_text.cpp`、`rbb_test_colorstd.cpp`、`rbb_strmap.cpp`、`test/rbb/ife/src/rbb_test_interface.cpp`、`test/main.cpp`、`rbb/src/rbb_output_console.cpp`、`rbb/src/rbb_output_file.cpp`） | 尚未按包含顺序规则调整分组顺序和/或组内 Aa~Zz 排序 | 按上方“头文件包含顺序”规则调整 |

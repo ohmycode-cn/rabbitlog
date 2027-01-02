@@ -441,7 +441,7 @@ namespace rbb::test::lib
   `EXPECT_*` assertions.
 - Test-only entry points are declared in `test/rbb/ife/inc/rbb_test_interface.hpp`
   and dispatched from `test/rbb/ife/src/rbb_test_interface.cpp` through
-  `rbb::test::ife::Interface::main()`; `rbb/src/main.cpp` only calls the
+  `rbb::test::ife::Interface::main()`; `test/main.cpp` only calls the
   interface entry under `#ifdef UNIT_TEST_MODE`.
 - Run GoogleTest through `::testing::InitGoogleTest()` and
   `RUN_ALL_TESTS()`.
@@ -503,6 +503,6 @@ new code; they may be normalized later:
 | `rbb_colorstd.cpp` | Local constants `SIZE`, `LIST`, `CHAR`, `ANSI`, `FONT` use uppercase | `size`, `list`, `ch`, `ansi`, `font` |
 | `rbb_colorstd.hpp` | `build(const ColorParams params = {})` passes a struct by value | `const ColorParams &params = {}` when no copy is needed |
 | `rbb/inc/rbb_strmap.hpp` | Namespace `rbb::smps` closes without a `// namespace rbb::smps` comment | Add the closing namespace comment |
-| `rbb/src/main.cpp` | Local helper `static int runc()` does not use a trailing return type | `static auto runc() -> int` |
+| `test/main.cpp` | Local helper `static int runc()` does not use a trailing return type | `static auto runc() -> int` |
 | `test/rbb/src/rbb_test_colorstd.cpp` | Uses `std::string` directly instead of the project alias | Include `rbb_logtype.hpp` and use `str` |
-| Several existing files (`rbb_format_text.cpp`, `rbb_test_format_text.cpp`, `rbb_test_colorstd.cpp`, `rbb_strmap.cpp`, `test/rbb/ife/src/rbb_test_interface.cpp`, `main.cpp`) | Include group order and/or intra-group Aa~Zz sorting not yet updated | Apply the Include Order rules above |
+| Several existing files (`rbb_format_text.cpp`, `rbb_test_format_text.cpp`, `rbb_test_colorstd.cpp`, `rbb_strmap.cpp`, `test/rbb/ife/src/rbb_test_interface.cpp`, `test/main.cpp`, `rbb/src/rbb_output_console.cpp`, `rbb/src/rbb_output_file.cpp`) | Include group order and/or intra-group Aa~Zz sorting not yet updated | Apply the Include Order rules above |
