@@ -78,12 +78,16 @@ All contributions must follow the per-language guides in [`doc/guidelines/`](doc
  |   |   |__ README.ZH_CN.md     # Chinese introduction
  |__ log                         # Runtime log output (reserved)
  |__ rbb                         # C++ core library
+ |   |__ api                     # Reserved API interface directory
+ |   |   |__ inc                 # Reserved API headers
+ |   |   |__ src                 # Reserved API sources
  |   |__ inc                     # Public headers
  |   |__ src                     # Implementation sources
  |__ shared                      # Agent session workflow
  |   |__ agent                   # Workflow format definition
  |   |   |__ readme.md           # Workflow rules and session block format
  |   |   |__ submit.ini          # Session block state (created per session, gitignored)
+ |   |   |__ task.md             # Agent handoff notes (created per session, gitignored)
  |__ srs                         # Shared resource scripts (multi-language)
  |   |__ __init__.py             # Python package marker
  |   |__ readme.md               # Overview (placeholder)
@@ -98,7 +102,7 @@ All contributions must follow the per-language guides in [`doc/guidelines/`](doc
  |   |   |__ c                   # C test tree
  |   |   |   |__ inc             # C test headers
  |   |   |   |__ src             # C test sources
- |   |   |__ ife                 # Only test interface, started from rbb/src/main.cpp
+ |   |   |__ ife                 # Only test interface, started from test/main.cpp
  |   |   |   |__ inc             # Test interface headers
  |   |   |   |__ src             # Test interface sources
  |   |   |__ inc                 # Test headers
@@ -108,6 +112,7 @@ All contributions must follow the per-language guides in [`doc/guidelines/`](doc
  |   |   |__ golang              # Go tests (reserved)
  |   |   |__ powershell          # PowerShell tests (reserved)
  |   |   |__ python              # Python tests
+ |   |__ main.cpp                # Program entry point, shared by both build modes
  |__ tmp                         # Test scratch output (content ignored)
  |__ .clang-format               # C++ code style format configuration
  |__ .clangd                     # clangd compile database configuration
